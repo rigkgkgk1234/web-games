@@ -40,6 +40,10 @@ func slash(at: Vector2, col: Color, dir: int) -> void:
 	shapes.append({"k": "slash", "p": at, "col": col, "dir": dir, "t": 0.0, "dur": 0.22})
 
 
+func pillar(x: float, col := Color("fff6d0"), dur := 0.9) -> void:
+	shapes.append({"k": "pillar", "p": Vector2(x, 0), "col": col, "t": 0.0, "dur": dur})
+
+
 func clear() -> void:
 	parts.clear()
 	shapes.clear()
@@ -71,6 +75,9 @@ func _draw() -> void:
 		match s.k:
 			"ring":
 				draw_arc(s.p, s.r * (0.2 + k), 0, TAU, 24, c, 2)
+			"pillar":
+				var w := 18 * (1 - k * 0.5)
+				draw_rect(Rect2(s.p.x - w / 2, 0, w, 270), Color(s.col, (1 - k) * 0.8))
 			"slash":
 				var a0 := -1.2 + k * 0.6 + (PI if s.dir < 0 else 0.0)
 				draw_arc(s.p - Vector2(s.dir * 6, 0), 16, a0, a0 + 1.9, 12, c, 3 - k * 2)

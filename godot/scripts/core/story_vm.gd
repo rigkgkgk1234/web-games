@@ -1,7 +1,7 @@
 class_name StoryVM
 extends RefCounted
 ## 대본 실행기: 대사 · 선택 · 조건 · 명령을 차례로 실행합니다. 화면에 보이는 일은 host 가 맡습니다.
-## host 가 갖춰야 할 것: say(n) note(n) choose(n, opts) toast(kind, id, n) chapter(n) checkpoint() battle_begin(id, n) cmd(n) look_changed(id)
+## host 가 갖춰야 할 것: say(n) note(n) choose(n, opts) toast(kind, id, n) chapter(n) checkpoint() battle_begin(id, n) cmd(n) look_changed(id) party_changed(added)
 
 var story: StoryParser
 var host: Object
@@ -85,11 +85,26 @@ func _exec(n: Dictionary, g: int) -> void:
 
 func apply(list: Array) -> void:
 	for fx: String in list:
+		var eq := fx.find("=")
 		var p := maxi(fx.rfind("+"), fx.rfind("-"))
-		if p > 0:
-			_change(fx.substr(0, p), fx.substr(p).to_float())
+		if eq > 0:
+			State.v[fx.left(eq)] = value(fx.substr(eq + 1))
+		elif p > 0 and fx.begins_with("item:"):
+			_item(fx.substr(5, p - 5), int(fx.substr(p)))
+		elif p > 0:
+			_change(fx.left(p), fx.substr(p).to_float())
 		else:
 			State.v[fx] = true
+
+
+## 대본에 적은 값: 숫자 · true/false · 그 밖은 글자 그대로
+static func value(s: String) -> Variant:
+	return s == "true" if s in ["true", "false"] else s.to_float() if s.is_valid_float() else s
+
+
+func _item(id: String, n: int) -> void:
+	State.item(id, n)
+	host.toast("item", id, n)
 
 
 func _change(id: String, n: float) -> void:
@@ -103,20 +118,37 @@ func _cmd(n: Dictionary, g: int) -> void:
 	var a: PackedStringArray = n.argv
 	match n.name:
 		"set":
-			State.v[a[0]] = true
+			State.v[a[0]] = value(a[1]) if a.size() > 1 else true
+		"add":
+			State.add(a[0], a[1].to_float())
+		"unset":
+			State.v.erase(a[0])
+		"rested":
+			State.rested += int(a[0])
+		"skill":   # 이야기로 얻는 기술
+			var L: Array = State.skills.get_or_add(a[0], [])
+			if a[1] not in L:
+				L.append(a[1])
+				if a.size() < 3:   # quiet 를 붙이면 알림 없이
+					host.toast("skill", a[1], 1)
 		"trust":
 			_change(a[0], a[1].to_float())
 		"item":
-			var k := int(a[1]) if a.size() > 1 else 1
-			State.item(a[0], k)
-			host.toast("item", a[0], k)
+			_item(a[0], int(a[1]) if a.size() > 1 else 1)
+		"name":
+			if a[0] not in State.names:
+				State.names.append(a[0])
+				host.toast("name", a[0], 1)
 		"party":
+			var added := []
 			for p in a:
 				var id := p.substr(1)
 				if p[0] == "+" and id not in State.party:
 					State.party.append(id)
+					added.append(id)
 				elif p[0] == "-":
 					State.party.erase(id)
+			await host.party_changed(added)
 		"log":
 			State.logs.append(n.args)
 		"look":
@@ -124,20 +156,27 @@ func _cmd(n: Dictionary, g: int) -> void:
 			host.look_changed(a[0])
 		"goto":
 			jump(a[0])
+		"call":
+			stack.append({"b": story.labels[a[0]], "i": 0})   # 끝나면 이 자리로 돌아옴
 		"chapter":
 			State.chapter = int(a[0])
-			await host.chapter(State.chapter)
+			var lv0 := State.lv
+			State.sync_floor()
+			await host.chapter(State.chapter, lv0)
 		"checkpoint":
 			host.checkpoint()
 		"battle":
 			var res: String = await host.battle_begin(a[0], n)
-			if g != gen or res == "win":
+			if g != gen:
+				return
+			State.v.last_battle = res
+			if res == "win":
 				return
 			if a.size() > 1 and a[1].begins_with("lose="):
 				jump(a[1].substr(5))
 			else:
 				halt = "gameover"
-		"explore", "prologue_end":
+		"explore", "to_be_continued":
 			await host.cmd(n)
 			halt = n.name
 		_:

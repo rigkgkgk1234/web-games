@@ -1,0 +1,39 @@
+[gd_resource type="SpriteFrames" load_steps=6 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/chars/hound.png" id="1_tbt23"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fn7dd"]
+atlas = ExtResource("1_tbt23")
+region = Rect2(0, 0, 48, 34)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dp6ux"]
+atlas = ExtResource("1_tbt23")
+region = Rect2(48, 0, 48, 34)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5cm0d"]
+atlas = ExtResource("1_tbt23")
+region = Rect2(96, 0, 48, 34)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yk2be"]
+atlas = ExtResource("1_tbt23")
+region = Rect2(144, 0, 48, 34)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fn7dd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dp6ux")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5cm0d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yk2be")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}]

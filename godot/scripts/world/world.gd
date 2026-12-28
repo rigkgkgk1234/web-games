@@ -10,6 +10,7 @@ var actors := {}          # id → Character  (탐색 장면의 사람은 "o:" �
 var cam_x := 0.0
 var cam_follow := ""
 var rate := 1.0           # 빨리 넘기기 배율
+var last_at := {}         # 무대에서 사라진 사람이 서 있던 자리
 var _shake := 0.0
 var _shake_t := 0.0
 var _shake_dur := 0.1
@@ -27,6 +28,8 @@ func load_stage(id: String, x := 0.0) -> void:
 		stage = load("res://scenes/stages/%s.tscn" % id).instantiate()
 		stage_id = id
 		$StageRoot.add_child(stage)
+	set_dark(stage.base_dark)
+	last_at = {}
 	cam_follow = ""
 	set_cam(x)
 
@@ -36,7 +39,14 @@ func set_cam(x: float) -> void:
 	cam.position = Vector2(roundf(cam_x), 0)
 
 
-func spawn(id: String, look: String, x: float, face := 1, mon := false) -> Character:
+## 무대의 어둠을 잠깐 바꿈 (무대를 새로 깔면 본래대로)
+func set_dark(x: float) -> void:
+	stage.dark = x
+	for a: Character in actors.values():
+		a.lamp.set_dark(x)
+
+
+func spawn(id: String, look: String, x: float, face := 1, kind := "char") -> Character:
 	var a: Character = actors.get(id)
 	if a == null:
 		a = CHARACTER.instantiate()
@@ -45,7 +55,7 @@ func spawn(id: String, look: String, x: float, face := 1, mon := false) -> Chara
 		actors[id] = a
 	a.position = Vector2(x, DB.GROUND)
 	a.face = face
-	a.set_look(look, mon)
+	a.set_look(look, kind)
 	a.lamp.set_dark(stage.dark)
 	return a
 
@@ -57,6 +67,7 @@ func find(id: String) -> Character:
 
 func remove(id: String) -> void:
 	if actors.has(id):
+		last_at[id] = actors[id].position
 		actors[id].queue_free()
 		actors.erase(id)
 

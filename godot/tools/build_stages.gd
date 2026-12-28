@@ -6,12 +6,19 @@ extends SceneTree
 var force := false
 
 
-func _init() -> void:
+func _initialize() -> void:
+	_build.call_deferred()   # 자동 로드(State · DB)가 준비된 뒤에
+
+
+func _build() -> void:
 	force = "--force" in OS.get_cmdline_user_args()
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/stages.json"))
 	for id in d.chars:
 		_frames(id, d.poses)
-	_shade(d.shade)
+	for id in d.ghosts:
+		_frames(id + "_ghost", d.poses)
+	for id in d.mons:
+		_mon(id, d.mons[id])
 	for id in d.stages:
 		_stage(id, d.stages[id])
 	quit()
@@ -46,12 +53,12 @@ func _frames(id: String, poses: Array) -> void:
 	_save(f, "res://assets/chars/%s.tres" % id)
 
 
-func _shade(s: Dictionary) -> void:
+func _mon(id: String, s: Dictionary) -> void:
 	var f := SpriteFrames.new()
 	f.rename_animation("default", "idle")
 	for i in 4:
-		f.add_frame("idle", _region(load("res://assets/chars/shade.png"), Rect2(i * s.w, 0, s.w, s.h)))
-	_save(f, "res://assets/chars/shade.tres")
+		f.add_frame("idle", _region(load("res://assets/chars/%s.png" % id), Rect2(i * s.w, 0, s.w, s.h)))
+	_save(f, "res://assets/chars/%s.tres" % id)
 
 
 func _add(root: Node, parent: Node, n: Node, name: String) -> Node:
@@ -62,7 +69,7 @@ func _add(root: Node, parent: Node, n: Node, name: String) -> Node:
 
 
 func _lamp(root: Node, parent: Node, l: Dictionary, name: String, off := Vector2.ZERO) -> void:
-	var L := LampLight.new()
+	var L = load("res://scripts/world/lamp_light.gd").new()
 	L.position = Vector2(l.x, l.y) - off
 	L.radius = l.r
 	L.glow_color = Color(l.col)
@@ -71,7 +78,7 @@ func _lamp(root: Node, parent: Node, l: Dictionary, name: String, off := Vector2
 
 
 func _stage(id: String, s: Dictionary) -> void:
-	var S := Stage.new()
+	var S = load("res://scripts/world/stage.gd").new()
 	S.name = id
 	S.place = s.def.name
 	S.width = int(s.def.width)
@@ -110,8 +117,27 @@ func _stage(id: String, s: Dictionary) -> void:
 		_add(S, front if p.front else props, sp, p.name.capitalize().replace(" ", ""))
 		for i in p.lights.size():
 			_lamp(S, sp, p.lights[i], "Light%d" % (i + 1), sp.position)
+	for dy in s.dyn:
+		if dy.type == "fog":
+			var g: Node2D = load("res://scripts/world/fog.gd").new()
+			g.position.y = dy.y
+			g.height = dy.h
+			g.color = Color(dy.col, dy.a)
+			_add(S, S, g, "Fog")
+		elif dy.type == "fire":
+			var g: Node2D = load("res://scripts/world/fire.gd").new()
+			g.position = Vector2(dy.x, dy.y)
+			g.small = dy.get("small", false)
+			_add(S, S, g, "Fire")
+	for p in s.cond:
+		var sp: Sprite2D = load("res://scripts/world/cond_sprite.gd").new()
+		sp.texture = load("res://" + p.url)
+		sp.centered = false
+		sp.position = Vector2(p.x, p.y)
+		sp.when = p.when
+		_add(S, S, sp, p.name.capitalize().replace(" ", ""))
 	for o in s.def.get("objects", []):
-		var h := Hotspot.new()
+		var h = load("res://scripts/world/hotspot.gd").new()
 		h.kind = {"npc": 0, "spot": 1, "exit": 2}[o.kind]
 		h.position = Vector2(o.x, 200)
 		h.label = o.label
@@ -120,8 +146,20 @@ func _stage(id: String, s: Dictionary) -> void:
 		h.face = int(o.get("dir", o.get("face", -1)))
 		h.height = o.get("h", 36)
 		h.must = o.get("must", false)
+		h.when = o.get("when", "")
+		h.pose = o.get("pose", "")
+		h.verb_text = o.get("verb", "")
 		_add(S, spots, h, o.id)
-	# 내리는 재
+	if s.def.get("weather", "") == "ash":
+		_ash(S)
+	var ps := PackedScene.new()
+	ps.pack(S)
+	_save(ps, "res://scenes/stages/%s.tscn" % id)
+	S.free()
+
+
+# 내리는 재
+func _ash(S: Node2D) -> void:
 	var a := CPUParticles2D.new()
 	a.z_index = 60
 	a.position = Vector2(S.width / 2.0, 135)
@@ -146,7 +184,3 @@ func _stage(id: String, s: Dictionary) -> void:
 	fade.colors = [Color(1, 1, 1, 0), Color(1, 1, 1, 0.85), Color(1, 1, 1, 0.85), Color(1, 1, 1, 0)]
 	a.color_ramp = fade
 	_add(S, S, a, "Ash")
-	var ps := PackedScene.new()
-	ps.pack(S)
-	_save(ps, "res://scenes/stages/%s.tscn" % id)
-	S.free()

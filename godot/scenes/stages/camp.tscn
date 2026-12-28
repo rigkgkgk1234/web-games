@@ -1,0 +1,184 @@
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/stage.gd" id="1_pi8na"]
+[ext_resource type="Texture2D" path="res://assets/bg/camp/layer0.png" id="2_sk3pn"]
+[ext_resource type="Texture2D" path="res://assets/bg/camp/layer1.png" id="3_ne3bv"]
+[ext_resource type="Texture2D" path="res://assets/bg/camp/layer2.png" id="4_lwgjr"]
+[ext_resource type="Texture2D" path="res://assets/bg/camp/layer3.png" id="5_vt7mx"]
+[ext_resource type="Texture2D" path="res://assets/bg/camp/layer4.png" id="6_e1nwo"]
+[ext_resource type="Texture2D" path="res://assets/bg/camp/tree1.png" id="7_0dena"]
+[ext_resource type="Texture2D" path="res://assets/bg/camp/tent1.png" id="8_b1ih0"]
+[ext_resource type="Texture2D" path="res://assets/bg/camp/campfire1.png" id="9_6ia6q"]
+[ext_resource type="Script" path="res://scripts/world/lamp_light.gd" id="10_60e08"]
+[ext_resource type="Texture2D" path="res://assets/bg/camp/rocks1.png" id="11_5do1l"]
+[ext_resource type="Texture2D" path="res://assets/bg/camp/tent2.png" id="12_gkl15"]
+[ext_resource type="Texture2D" path="res://assets/bg/camp/tree2.png" id="13_oysll"]
+[ext_resource type="Script" path="res://scripts/world/hotspot.gd" id="14_8hwa3"]
+[ext_resource type="Script" path="res://scripts/world/fog.gd" id="15_oljpt"]
+[ext_resource type="Script" path="res://scripts/world/fire.gd" id="16_4syer"]
+
+[node name="camp" type="Node2D"]
+script = ExtResource("1_pi8na")
+place = "잿빛 숲 — 야영지"
+width = 520
+music = "res://assets/audio/music/camp.ogg"
+ambience = "res://assets/audio/amb/fire.ogg"
+dark = 0.55
+
+[node name="Dark" type="CanvasModulate" parent="."]
+
+[node name="Layers" type="Node2D" parent="."]
+
+[node name="Layer0" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer0"]
+texture = ExtResource("2_sk3pn")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer1" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0.1, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer1"]
+texture = ExtResource("3_ne3bv")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer2" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0.25, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer2"]
+texture = ExtResource("4_lwgjr")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer3" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0.55, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer3"]
+texture = ExtResource("5_vt7mx")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer4" type="Parallax2D" parent="Layers"]
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer4"]
+texture = ExtResource("6_e1nwo")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Props" type="Node2D" parent="."]
+
+[node name="Tree1" type="Sprite2D" parent="Props"]
+position = Vector2(0, 100)
+texture = ExtResource("7_0dena")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Tent1" type="Sprite2D" parent="Props"]
+position = Vector2(87, 172)
+texture = ExtResource("8_b1ih0")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Campfire1" type="Sprite2D" parent="Props"]
+position = Vector2(235, 194)
+texture = ExtResource("9_6ia6q")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Light1" type="PointLight2D" parent="Props/Campfire1"]
+position = Vector2(15, -4)
+energy = 0.35
+texture_scale = 1.71875
+script = ExtResource("10_60e08")
+radius = 110.0
+glow_color = Color(1, 0.6039216, 0.2509804, 1)
+flicker = 0.18
+
+[node name="Rocks1" type="Sprite2D" parent="Props"]
+position = Vector2(330, 193)
+texture = ExtResource("11_5do1l")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Tent2" type="Sprite2D" parent="Props"]
+position = Vector2(400, 176)
+texture = ExtResource("12_gkl15")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Tree2" type="Sprite2D" parent="Props"]
+position = Vector2(442, 85)
+texture = ExtResource("13_oysll")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Hotspots" type="Node2D" parent="."]
+
+[node name="c_mira" type="Node2D" parent="Hotspots"]
+position = Vector2(222, 200)
+script = ExtResource("14_8hwa3")
+kind = 0
+label = "미라"
+run = "c_mira"
+look = "mira"
+face = 1
+pose = "kneel"
+
+[node name="c_bran" type="Node2D" parent="Hotspots"]
+position = Vector2(300, 200)
+script = ExtResource("14_8hwa3")
+kind = 0
+label = "브란"
+run = "c_bran"
+look = "bran"
+
+[node name="c_pack" type="Node2D" parent="Hotspots"]
+position = Vector2(345, 200)
+script = ExtResource("14_8hwa3")
+label = "브란의 짐"
+run = "c_pack"
+height = 20.0
+
+[node name="c_corwin" type="Node2D" parent="Hotspots"]
+position = Vector2(140, 200)
+script = ExtResource("14_8hwa3")
+kind = 0
+label = "코윈"
+run = "c_corwin"
+look = "corwin"
+face = 1
+pose = "kneel"
+
+[node name="c_serin" type="Node2D" parent="Hotspots"]
+position = Vector2(440, 200)
+script = ExtResource("14_8hwa3")
+kind = 0
+label = "세린"
+run = "c_serin"
+look = "serin"
+when = "serin_fate=='prisoner'"
+pose = "kneel"
+
+[node name="c_sleep" type="Node2D" parent="Hotspots"]
+position = Vector2(110, 200)
+script = ExtResource("14_8hwa3")
+label = "잠자리에 든다"
+run = "c_sleep"
+height = 24.0
+must = true
+verb_text = "쉬기"
+
+[node name="Front" type="Node2D" parent="."]
+z_index = 50
+
+[node name="Fog" type="Node2D" parent="."]
+position = Vector2(0, 150)
+script = ExtResource("15_oljpt")
+color = Color(0.23529412, 0.21176471, 0.29803923, 0.18)
+
+[node name="Fire" type="Node2D" parent="."]
+position = Vector2(250, 196)
+script = ExtResource("16_4syer")

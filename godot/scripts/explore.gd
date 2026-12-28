@@ -4,6 +4,7 @@ extends Node
 
 const RANGE := 24.0
 const KEEP := 10.0   # 이름표가 뜬 뒤에는 이만큼 더 멀어져야 사라짐
+const STEP := 1.2
 
 var active := false
 var near: Hotspot
@@ -11,6 +12,7 @@ var goal := NAN      # 눌러서 걸어가는 곳
 var goal_spot: Hotspot
 var holding := false # 누른 채 끌고 있음
 var pad := 0         # 화면 단추 (-1 · 1)
+var _trail: Array[float] = []   # 이안이 지나온 자리, STEP 간격 (동료가 뒤따라 걸음)
 var _mark_x := NAN
 var _mark_a := 0.0
 var _mark_t := 0.0
@@ -23,9 +25,9 @@ func enter(id: String, x: float, face: int) -> void:
 	w.load_stage(id, x - DB.VIEW.x / 2)
 	var P := w.spawn("ian", "ian", x, face)
 	P.z_index = 10
-	for h in w.stage.hotspots():
-		if h.kind == Hotspot.Kind.NPC:
-			w.spawn("o:" + h.name, h.look, h.position.x, h.face).z_index = 5
+	start_trail()
+	refresh()
+	place_followers(true)
 	w.set_cam(x - DB.VIEW.x / 2 + face * 30)
 	w.cam_follow = "ian"
 	near = null
@@ -34,9 +36,86 @@ func enter(id: String, x: float, face: int) -> void:
 	game.ui.get_node("%Place").text = w.stage.place
 
 
+## 조건에 맞는 사람을 세우고 맞지 않는 사람을 치움. 대본이 옮겨 둔 자리는 기억함
+func refresh() -> void:
+	var w := game.world
+	var here := {}
+	for h in w.stage.hotspots():
+		if h.kind != Hotspot.Kind.NPC:
+			continue
+		var id := "o:" + h.name
+		here[id] = true
+		if w.actors.has(id):
+			var a: Character = w.actors[id]
+			var x := roundf(a.position.x if is_nan(a.target) else a.target)
+			if x != h.position.x:
+				State.v["_ox_" + h.name] = x
+			else:
+				State.v.erase("_ox_" + h.name)
+		else:
+			var a := w.spawn(id, h.look, State.v.get("_ox_" + h.name, h.position.x), h.face)
+			a.z_index = 5
+			a.pose = h.pose
+	for id: String in w.actors.keys():
+		if id.begins_with("o:") and not here.has(id):
+			w.remove(id)
+
+
+# ───── 뒤따르는 동료 ─────
+func followers() -> Array:
+	var f: String = State.v.get("_followers", "on")
+	return State.party.filter(func(id): return id != "ian" and f != "off" and (f == "on" or id in f.split(",")))
+
+
+func start_trail() -> void:
+	var P: Character = game.world.actors.ian
+	_trail.clear()
+	for i in 120:
+		_trail.append(P.position.x - P.face * (120 - i) * 0.5)
+
+
+## snap: 이안 바로 뒤에 세움
+func place_followers(snap: bool) -> void:
+	var w := game.world
+	if not active and not snap or not w.actors.has("ian") or w.stage.hotspots().is_empty():
+		return
+	var P: Character = w.actors.ian
+	var L := followers()
+	for id in State.look.keys() + State.party:
+		if id != "ian" and id not in L and w.actors.has(id):
+			w.remove(id)
+	for i in L.size():
+		var a: Character = w.actors.get(L[i])
+		if a == null:
+			a = w.spawn(L[i], State.look.get(L[i], L[i]), P.position.x, P.face)
+		a.z_index = 9 - i
+		a.pose = ""
+		if snap:
+			a.position.x = P.position.x - P.face * (18 + i * 16)
+			a.face = P.face
+
+
+func _follow(dt: float) -> void:
+	var x: float = game.world.actors.ian.position.x
+	while absf(x - _trail.back()) >= STEP:   # 화면 갱신 속도와 상관없이 같은 간격으로
+		_trail.append(_trail.back() + signf(x - _trail.back()) * STEP)
+		if _trail.size() > 200:
+			_trail.pop_front()
+	var L := followers()
+	for i in L.size():
+		var a: Character = game.world.actors.get(L[i])
+		if a == null or not is_nan(a.target):
+			continue
+		var d := _trail[maxi(0, _trail.size() - 1 - (i + 1) * 34)] - a.position.x
+		a.walking = absf(d) > 1.5
+		if a.walking:
+			a.position.x += signf(d) * minf(absf(d), 72 * 1.1 * dt)
+			a.face = int(signf(d))
+
+
 func x_of(h: Hotspot) -> float:
 	var a: Character = game.world.actors.get("o:" + h.name)
-	return a.position.x if a else h.position.x
+	return a.position.x if a else State.v.get("_ox_" + h.name, h.position.x)
 
 
 func top_of(h: Hotspot) -> float:
@@ -91,6 +170,10 @@ func _process(dt: float) -> void:
 		holding = false
 		if is_nan(P.target):
 			P.walking = false
+		for id in followers():
+			var a: Character = game.world.actors.get(id)
+			if a and is_nan(a.target):
+				a.walking = false
 		return
 	var dir := int(signf(Input.get_axis("move_left", "move_right")))
 	if dir == 0:
@@ -117,6 +200,7 @@ func _process(dt: float) -> void:
 		P.position.x = _walkable(P.position.x + dir * 72 * dt)
 		P.face = dir
 		Audio.sfx("step")
+	_follow(dt)
 	_find_near(P.position.x)
 	tag.visible = near != null
 	if near:

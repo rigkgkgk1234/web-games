@@ -32,13 +32,19 @@ enum Kind { NPC, SPOT, EXIT }
 		queue_redraw()
 ## 이야기를 이어 가는 데 꼭 들러야 하는 곳 — 머리 위에 ! 표시
 @export var must := false
+## 이 조건이 맞을 때만 있음 (대본의 조건식. 비워 두면 늘 있음)
+@export var when := ""
+## 처음 자세 (사람만. 예: kneel)
+@export var pose := ""
+## 이름표의 앞말 (비워 두면 대화 · 조사 · 이동)
+@export var verb_text := ""
 
 
 var _preview: Texture2D   # 편집 화면에서 보여 줄 그림
 
 
 func verb() -> String:
-	return ["대화", "조사", "이동"][kind]
+	return verb_text if verb_text != "" else ["대화", "조사", "이동"][kind]
 
 
 # 편집 화면에서만 보이는 그림

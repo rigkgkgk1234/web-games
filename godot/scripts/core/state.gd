@@ -4,12 +4,15 @@ extends Node
 const SAVE := "user://save.json"
 const DEFAULTS := {"music": 0.8, "sfx": 0.7, "voice": 1.0, "speed": 1, "shake": true, "full": false, "diff": "normal"}
 
-var v := {}          # 대본의 깃발과 마음 (mira · bran)
+var v := {}          # 대본의 깃발과 마음 (mira · bran · serin)
 var items := {}
 var party: Array = []
+var names: Array = []  # 기억한 이름 (재그림자가 된 사람들)
+var rested := 0        # 고이 잠재운 재그림자 수
+var skills := {}       # { 동료: [이야기로 얻은 기술] }
 var logs: Array = []
 var look := {}
-var picks := {}      # { 동료: { 레벨: 고른 기술 } }
+var picks := {}      # { 동료: { 레벨: 고른 기술 · 특성 } }
 var chapter := 0
 var lv := 1
 var xp := 0
@@ -39,9 +42,12 @@ func write() -> void:
 
 
 func reset() -> void:
-	v = {"mira": 3, "bran": 3}
+	v = {"mira": 3, "bran": 3, "serin": 0}
 	items = {"herb": 2, "oil": 1}
 	party = ["ian"]
+	names = []
+	rested = 0
+	skills = {}
 	logs = []
 	look = {"mira": "mira0"}
 	picks = {}
@@ -52,7 +58,7 @@ func reset() -> void:
 
 
 func snapshot() -> Dictionary:
-	return {"v": v, "items": items, "party": party, "logs": logs, "look": look, "picks": picks, "chapter": chapter, "lv": lv, "xp": xp, "playtime": playtime}.duplicate(true)
+	return {"v": v, "items": items, "party": party, "names": names, "rested": rested, "skills": skills, "logs": logs, "look": look, "picks": picks, "chapter": chapter, "lv": lv, "xp": xp, "playtime": playtime}.duplicate(true)
 
 
 func restore(s: Dictionary) -> void:
@@ -66,6 +72,14 @@ func restore(s: Dictionary) -> void:
 
 # ───── 대본에서 쓰는 이름 풀이 ─────
 func val(id: String) -> Variant:
+	if id == "names":
+		return names.size()
+	if id == "rested":
+		return rested
+	if id == "ch":
+		return chapter
+	if id.begins_with("n_"):
+		return id.substr(2) in names
 	if id.begins_with("p_"):
 		return id.substr(2) in party
 	if id.begins_with("i_"):
@@ -88,8 +102,20 @@ func item(id: String, n: int) -> void:
 # ───── 파티 레벨 ─────
 func gain_xp(n: int) -> void:
 	xp += n
-	while lv < DB.d.xp_at.size() - 1 and xp >= DB.d.xp_at[lv + 1]:
+	while lv < max_lv() and xp >= DB.d.xp_at[lv + 1]:
 		lv += 1
+	if lv == max_lv():
+		xp = mini(xp, int(DB.d.xp_at[lv]))
+
+
+func max_lv() -> int:
+	return DB.d.xp_at.size() - 1
+
+
+## 장마다 정해진 가장 낮은 레벨 (너무 약한 채로 다음 장에 가지 않게)
+func sync_floor() -> void:
+	lv = maxi(lv, int(DB.d.lv_floor[mini(chapter, DB.d.lv_floor.size() - 1)]))
+	xp = maxi(xp, int(DB.d.xp_at[lv]))
 
 
 ## 아직 고르지 않은 갈래 [레벨, 가, 나]
@@ -97,5 +123,20 @@ func pending(id: String) -> Array:
 	return DB.d.tree.get(id, []).filter(func(t): return t[0] <= lv and not picks.get(id, {}).has(str(int(t[0]))))
 
 
+## 고를 것이 남은 동료
+func pending_heroes(list: Array = party) -> Array:
+	return list.filter(func(id): return not pending(id).is_empty())
+
+
+## 어떤 기술을 강하게 하는 특성은 그 기술을 배웠을 때만 고를 수 있음
+func can_pick(id: String, choice: String) -> bool:
+	var needs: Array = DB.d.traits.get(choice, {}).get("needs", [])
+	return needs.is_empty() or needs.any(func(s): return s in picks.get(id, {}).values())
+
+
 func pick(id: String, level: int, choice: String) -> void:
+	if not can_pick(id, choice):   # 고를 수 없는 것이면 다른 쪽
+		for t in DB.d.tree[id]:
+			if int(t[0]) == level:
+				choice = t[2] if t[1] == choice else t[1]
 	picks.get_or_add(id, {})[str(level)] = choice

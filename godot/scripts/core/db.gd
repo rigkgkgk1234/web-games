@@ -29,6 +29,14 @@ func portrait(look: String, expr := "neutral") -> AtlasTexture:
 	return t
 
 
+## 괴물 그림판
+func sheet(id: String) -> Texture2D:
+	var k := "mon:" + id
+	if not _faces.has(k):
+		_faces[k] = load("res://assets/chars/%s.png" % id)
+	return _faces[k]
+
+
 ## 받침에 맞는 조사 붙이기
 static func josa(word: String, a: String, b: String) -> String:
 	var c := word.unicode_at(word.length() - 1)

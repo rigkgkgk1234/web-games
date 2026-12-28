@@ -1,5 +1,7 @@
 // 웹판(js/)의 그림 · 소리 · 수치 · 대본을 Godot 프로젝트에 쓸 파일로 뽑아냅니다. 웹판 파일은 읽기만 합니다.
-//   node godot/tools/export_assets.mjs        (playwright 와 ffmpeg 필요)
+//   node godot/tools/export_assets.mjs [--force]        (playwright 와 ffmpeg 필요)
+// 이미 있는 그림 · 소리 · 대본은 건드리지 않습니다 (바꿔 넣은 것이 지워지지 않게). 모두 새로 뽑으려면 --force
+// data/game.json 과 tools/stages.json 은 늘 새로 씁니다.
 import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -11,20 +13,20 @@ const { chromium } = require('playwright');
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(HERE, '..'), ROOT = path.join(OUT, '..');
 
-// 서장에 나오는 것만
-const SCENES = ['title', 'dock', 'village', 'village_dawn'];
-const LOOKS = ['ian', 'mira0', 'mira', 'bran', 'corwin', 'eda', 'tobi', 'godwin', 'smith', 'villager_f', 'villager_m'];
+const FORCE = process.argv.includes('--force');
+
+// 지금까지 옮긴 장에 나오는 것만. 다음 장을 옮길 때는 여기에 더합니다.
+const CHAPTERS = ['ch0', 'ch1'];
+const SCENES = ['title', 'dock', 'village', 'village_dawn', 'wood', 'wood_ruin', 'camp'];
+const LOOKS = ['ian', 'mira0', 'mira', 'bran', 'corwin', 'eda', 'tobi', 'godwin', 'smith', 'villager_f', 'villager_m', 'serin', 'sol', 'rebel', 'archer'];
+const ASHED = ['ian', 'mira0', 'mira', 'bran', 'corwin', 'serin']; // 전투에서 재가 묻는 동료
+const GHOSTS = ['sol']; // 재그림자가 된 사람 (kind=ghost)
+const MONSTERS = ['shade', 'shade_big', 'shade_girl', 'hound'];
 const EXPRS = ['neutral', 'soft', 'smile', 'sad', 'angry', 'surprised', 'hurt', 'serious', 'cry', 'smirk', 'flustered'];
-const MUSIC = { title: 128, night: 64, tension: 64, battle: 128, boss: 64, sad: 128 }; // 한 바퀴(16분음표)
-const AMB = ['water', 'wind'];
+const MUSIC = { title: 128, night: 64, tension: 64, battle: 128, boss: 64, sad: 128, wood: 64, camp: 64 }; // 한 바퀴(16분음표)
+const AMB = ['water', 'wind', 'fire'];
 const SFX = ['step', 'whoosh', 'bell', 'tick', 'click', 'confirm', 'cancel', 'deny', 'choice', 'trustUp', 'trustDown', 'item', 'card', 'page', 'hit', 'crit',
-  'slash', 'heal', 'light', 'lightUp', 'lampFire', 'ashBurst', 'ash', 'guard', 'stun', 'death', 'miss', 'victory', 'defeat', 'boom', 'move', 'xp', 'levelUp'];
-const DATA = {
-  heroes: ['ian', 'mira'],
-  skills: ['ian_strike', 'ian_guard', 'ian_sweep', 'ian_hook', 'mira_lamp', 'mira_heal', 'guard'],
-  enemies: ['shade0', 'bran_duel'], acts: ['claw', 'grasp', 'shieldbash', 'slash', 'shieldup', 'judgment'],
-  encounters: ['tut1', 'tut2', 'duel_bran'], items: ['herb', 'tonic', 'oil', 'charm', 'token'],
-};
+  'slash', 'heal', 'light', 'lightUp', 'lampFire', 'ashBurst', 'ash', 'guard', 'stun', 'death', 'miss', 'victory', 'defeat', 'boom', 'move', 'xp', 'levelUp', 'name'];
 
 const AUDIO_PATCH = `
 export async function __render(kind, id, sec, opt = {}) {
@@ -74,13 +76,18 @@ export function __split(S) {
     const l = layer(SS, 1, (g) => PROPS[p.t](g, R, p, L, p.base || GROUND));
     res.push({ t: p.t, front: !!p.front, c: l.c, lights: L });
   }
-  return { layers: out, props: res, lights, dyn: SS.dyn, moon: !!T.moon };
+  for (const p of props) if (p.t === 'campfire' || p.t === 'fireplace') SS.dyn.push({ type: 'fire', x: p.x, y: (p.base || GROUND) - 4, small: p.t === 'fireplace' });
+  // 이야기에 따라 나타나고 사라지는 소품
+  const cond = (S.condProps || []).map((p) => { const [c, g] = makeCanvas(S.width, H); drawProp(g, p, 0); return { t: p.t, when: p.when, c }; });
+  return { layers: out, props: res, cond, lights, dyn: SS.dyn, moon: !!T.moon };
 }
+export const __fog = () => fogTextures('#ffffff');
 `;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png' };
 
-const put = (rel, data) => {
+const put = (rel, data, always) => {
   const f = path.join(OUT, rel);
+  if (fs.existsSync(f) && !FORCE && !always) return;
   fs.mkdirSync(path.dirname(f), { recursive: true });
   fs.writeFileSync(f, data);
 };
@@ -101,7 +108,7 @@ page.on('pageerror', (e) => console.error('페이지 오류', e.message));
 await page.goto('http://game.local/blank.html');
 
 // ───── 그림 ─────
-const art = await page.evaluate(async ({ SCENES, LOOKS, EXPRS }) => {
+const art = await page.evaluate(async ({ SCENES, LOOKS, EXPRS, ASHED, GHOSTS, MONSTERS }) => {
   const A = await import('/js/art.js'), BG = await import('/js/bg.js');
   const { SCENES: DEF } = await import('/js/data/scenes.js');
   const { LOOKS: LK } = await import('/js/data/looks.js');
@@ -124,6 +131,7 @@ const art = await page.evaluate(async ({ SCENES, LOOKS, EXPRS }) => {
       def: DEF[id], moon: B.moon, dyn: B.dyn, lights: B.lights,
       layers: B.layers.map((l) => ({ f: l.f, w: l.c.width, h: l.c.height, url: l.c.toDataURL() })),
       props: B.props.map((p) => ({ t: p.t, front: p.front, lights: p.lights, ...crop(p.c) })),
+      cond: B.cond.map((p) => ({ t: p.t, when: p.when, ...crop(p.c) })),
     };
   }
   const chars = {};
@@ -136,7 +144,7 @@ const art = await page.evaluate(async ({ SCENES, LOOKS, EXPRS }) => {
       g.drawImage(s.c, i * A.SPR_W, 0);
       if (s.meta && s.meta.light) light[p] = [s.meta.light[0] - s.ax, s.meta.light[1] - s.foot];
     });
-    if (id === 'ian' || id === 'mira0') for (const k of [0.5, 1]) {
+    if (ASHED.includes(id)) for (const k of [0.5, 1]) {
       const [c2, g2] = cv(c.width, c.height);
       P.forEach((p, i) => g2.drawImage(A.ashOverlay(A.sprite(id, p), k, id), i * A.SPR_W, 0));
       ash.push(c2.toDataURL());
@@ -145,22 +153,35 @@ const art = await page.evaluate(async ({ SCENES, LOOKS, EXPRS }) => {
     EXPRS.forEach((e, i) => pg.drawImage(A.portrait(id, e), i * 64, 0));
     chars[id] = { url: c.toDataURL(), port: pc.toDataURL(), light, ash, top: A.spriteTop(s0), theme: LK[id].theme };
   }
-  const m = [0, 1, 2, 3].map((f) => A.monster('shade', f));
-  const [mc, mg] = cv(m[0].c.width * 4, m[0].c.height);
-  m.forEach((s, i) => mg.drawImage(s.c, i * s.c.width, 0));
-  return { scenes, chars, poses: A.POSE_NAMES, shade: { url: mc.toDataURL(), w: m[0].c.width, h: m[0].c.height, ax: m[0].ax, foot: m[0].foot, eye: m[0].eye, top: A.spriteTop(m[0]) } };
-}, { SCENES, LOOKS, EXPRS });
+  const ghosts = {};
+  for (const id of GHOSTS) {
+    const P = A.POSE_NAMES, [c, g] = cv(A.SPR_W * P.length, A.SPR_H);
+    P.forEach((p, i) => g.drawImage(A.ghostSprite(id, p).c, i * A.SPR_W, 0));
+    ghosts[id] = c.toDataURL();
+  }
+  const mons = {};
+  for (const id of MONSTERS) {
+    const m = [0, 1, 2, 3].map((f) => A.monster(id, f)), [c, g] = cv(m[0].c.width * 4, m[0].c.height);
+    m.forEach((s, i) => g.drawImage(s.c, i * s.c.width, 0));
+    mons[id] = { url: c.toDataURL(), w: m[0].c.width, h: m[0].c.height, ax: m[0].ax, foot: m[0].foot, eye: m[0].eye, top: A.spriteTop(m[0]) };
+  }
+  const [fc, fg] = cv(220 * 6, 96);
+  BG.__fog().forEach((c, i) => fg.drawImage(c, i * 220, 0));
+  return { scenes, chars, poses: A.POSE_NAMES, ghosts, mons, fog: fc.toDataURL() };
+}, { SCENES, LOOKS, EXPRS, ASHED, GHOSTS, MONSTERS });
 
 const stages = {};
 for (const [id, s] of Object.entries(art.scenes)) {
   s.layers = s.layers.map((l, i) => { put(`assets/bg/${id}/layer${i}.png`, png(l.url)); return { ...l, url: `assets/bg/${id}/layer${i}.png` }; });
   const n = {};
-  s.props = s.props.filter((p) => p.url).map((p) => {
+  const prop = (p) => {
     n[p.t] = (n[p.t] || 0) + 1;
     const rel = `assets/bg/${id}/${p.t}${n[p.t]}.png`;
     put(rel, png(p.url));
     return { ...p, name: p.t + n[p.t], url: rel };
-  });
+  };
+  s.props = s.props.filter((p) => p.url).map(prop);
+  s.cond = s.cond.map(prop);
   stages[id] = s;
 }
 const chars = {};
@@ -170,9 +191,13 @@ for (const [id, c] of Object.entries(art.chars)) {
   c.ash.forEach((u, i) => put(`assets/chars/${id}_ash${i + 1}.png`, png(u)));
   chars[id] = { light: c.light, top: c.top, theme: c.theme, ash: c.ash.length };
 }
-put('assets/chars/shade.png', png(art.shade.url));
-delete art.shade.url;
-put('tools/stages.json', json({ stages, poses: art.poses, chars, shade: art.shade }));
+for (const [id, url] of Object.entries(art.ghosts)) put(`assets/chars/${id}_ghost.png`, png(url));
+for (const [id, m] of Object.entries(art.mons)) {
+  put(`assets/chars/${id}.png`, png(m.url));
+  delete m.url;
+}
+put('assets/fx/fog.png', png(art.fog));
+put('tools/stages.json', json({ stages, poses: art.poses, chars, ghosts: GHOSTS, mons: art.mons }), true);
 
 // ───── 소리 ─────
 const SR = 44100;
@@ -180,6 +205,7 @@ const render = async (...a) => {
   const b = Buffer.from(await page.evaluate(async (a) => (await import('/js/audio.js')).__render(...a), a), 'base64');
   return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
 };
+const have = (rel) => !FORCE && fs.existsSync(path.join(OUT, rel));
 const encode = (rel, f, ogg) => {
   const file = path.join(OUT, rel);
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -195,39 +221,41 @@ const trim = (f) => {
   return o;
 };
 for (const [id, steps] of Object.entries(MUSIC)) {
+  if (have(`assets/audio/music/${id}.ogg`)) continue;
   const bpm = await page.evaluate(async (id) => (await import('/js/audio.js')).__bpm(id), id);
   const L = steps * 60 / bpm / 4, f = await render('music', id, L * 2 + 0.1);
   const a = Math.round(L * SR) * 2; // 두 바퀴째만 씀 → 앞 바퀴의 여운이 이어져 이음매가 없음
   encode(`assets/audio/music/${id}.ogg`, f.slice(a, a * 2), true);
 }
 for (const id of AMB) {
+  if (have(`assets/audio/amb/${id}.ogg`)) continue;
   // 처음과 끝을 겹쳐 이음매를 없앰
   const f = await render('amb', id, 22), a = 5 * SR * 2, n = 15 * SR * 2, x = SR * 2, o = f.slice(a, a + n);
   for (let i = 0; i < x; i++) { const k = Math.floor(i / 2) / SR; o[i] = f[a + i] * Math.sqrt(k) + f[a + n + i] * Math.sqrt(1 - k); }
   encode(`assets/audio/amb/${id}.ogg`, o, true);
 }
-for (const id of SFX) encode(`assets/audio/sfx/${id}.wav`, trim(await render('sfx', id, id === 'bell' || id === 'card' ? 6 : 4)));
-for (let i = 1; i <= 3; i++) encode(`assets/audio/sfx/touch${i}.wav`, trim(await render('touch', '', 1)));
+for (const id of SFX) if (!have(`assets/audio/sfx/${id}.wav`)) encode(`assets/audio/sfx/${id}.wav`, trim(await render('sfx', id, id === 'bell' || id === 'card' ? 6 : 4)));
+for (let i = 1; i <= 3; i++) if (!have(`assets/audio/sfx/touch${i}.wav`)) encode(`assets/audio/sfx/touch${i}.wav`, trim(await render('touch', '', 1)));
 const V = await import(path.join(ROOT, 'js/voice.js'));
 const voices = {};
 for (const id of LOOKS) {
   const key = V.ALIAS[id] || id;
   if (voices[key]) continue;
   voices[key] = { gap: V.voiceOf(id).gap };
+  if (have(`assets/audio/voice/${key}.wav`)) continue;
   encode(`assets/audio/voice/${key}.wav`, trim(await render('voice', id, 0.8, {})));
   encode(`assets/audio/voice/${key}_think.wav`, trim(await render('voice', id, 0.8, { think: true })));
 }
 await br.close();
 
 // ───── 글꼴 · 대본 · 수치 ─────
-put('story/ch0.txt', (await import(path.join(ROOT, 'js/story/ch0.js'))).default.trimStart());
+for (const c of CHAPTERS) put(`story/${c}.txt`, (await import(path.join(ROOT, `js/story/${c}.js`))).default.trimStart());
 const B = await import(path.join(ROOT, 'js/data/battle.js')), ST = await import(path.join(ROOT, 'js/state.js')), LK = await import(path.join(ROOT, 'js/data/looks.js'));
-const pick = (o, ks) => Object.fromEntries(ks.map((k) => [k, o[k]]));
 put('data/game.json', json({
-  heroes: pick(B.HEROES, DATA.heroes), base_skills: pick(B.BASE_SKILLS, DATA.heroes), skills: pick(B.SKILLS, DATA.skills), acts: pick(B.EACTS, DATA.acts),
-  enemies: pick(B.ENEMIES, DATA.enemies), encounters: pick(B.ENCOUNTERS, DATA.encounters), xp_gain: pick(B.XP_GAIN, DATA.encounters), xp_at: B.XP_AT, lv_floor: B.LV_FLOOR,
-  tree: { ian: B.TREE.ian.slice(0, 1) }, branch: pick(B.BRANCH, ['ian']), items: pick(ST.ITEMS, DATA.items), trust: pick(ST.TRUST, ['mira', 'bran']),
+  heroes: B.HEROES, base_skills: B.BASE_SKILLS, skills: B.SKILLS, traits: B.TRAITS, tree: B.TREE, branch: B.BRANCH,
+  enemies: B.ENEMIES, acts: B.EACTS, encounters: B.ENCOUNTERS, xp_gain: B.XP_GAIN, xp_at: B.XP_AT, lv_floor: B.LV_FLOOR,
+  items: ST.ITEMS, trust: ST.TRUST, names: ST.NAMES,
   speakers: Object.fromEntries(Object.entries(LK.SPEAKERS).filter(([, v]) => LOOKS.includes(v))), expr: LK.EXPR, expr_order: EXPRS, voices,
-  chars, shade: art.shade,
-}));
+  chars, mons: art.mons,
+}), true);
 console.log('끝');

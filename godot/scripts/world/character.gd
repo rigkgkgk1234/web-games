@@ -6,7 +6,8 @@ signal arrived
 
 var id := ""
 var look := ""
-var mon := false          # 괴물 (자세가 따로 없음)
+var kind := "char"        # char 사람 · mon 괴물 (자세가 따로 없음) · ghost 재그림자가 된 사람
+var mon := false
 var face := 1
 var pose := ""            # 비어 있으면 서 있기 / 걷기를 알아서
 var walking := false
@@ -27,17 +28,19 @@ var rate := 1.0           # 빨리 넘기기 배율
 @onready var lamp: LampLight = $Body/Lamp
 
 
-func set_look(l: String, is_mon := false) -> void:
+func set_look(l: String, k := kind) -> void:
 	look = l
-	mon = is_mon
-	sprite.sprite_frames = load("res://assets/chars/%s.tres" % l)
-	sprite.offset = Vector2(-DB.d.shade.ax, -DB.d.shade.foot) if mon else Vector2(-22, -51)
+	kind = k
+	mon = k == "mon"
+	sprite.sprite_frames = load("res://assets/chars/%s%s.tres" % [l, "_ghost" if k == "ghost" else ""])
+	sprite.offset = Vector2(-DB.d.mons[l].ax, -DB.d.mons[l].foot) if mon else Vector2(-22, -51)
 	set_ash(0)
 	_show()
+	queue_redraw()
 
 
 func top() -> float:
-	return DB.d.shade.top if mon else DB.d.chars[look].top
+	return DB.d.mons[look].top if mon else DB.d.chars[look].top
 
 
 func set_ash(k: int) -> void:
@@ -80,6 +83,10 @@ func _process(delta: float) -> void:
 func _show() -> void:
 	body.scale.x = face
 	sprite.self_modulate = Color(3, 3, 3) if flash_t > 0 else Color.WHITE
+	if kind == "ghost":   # 둥실거리며 흐릿하게
+		var t := Time.get_ticks_msec() / 1000.0
+		sprite.position.y = -roundf(sin(t * 2) * 2)
+		sprite.self_modulate.a = 0.75 + sin(t * 3) * 0.12
 	if mon:
 		sprite.play("idle")
 		lamp.visible = false
@@ -103,5 +110,7 @@ func _show() -> void:
 
 
 func _draw() -> void:
+	if kind == "ghost":
+		return
 	draw_rect(Rect2(-7, -1, 14, 2), Color(0, 0, 0, 0.35))
 	draw_rect(Rect2(-5, 1, 10, 1), Color(0, 0, 0, 0.35))

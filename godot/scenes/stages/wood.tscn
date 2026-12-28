@@ -1,0 +1,247 @@
+[gd_scene load_steps=24 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/stage.gd" id="1_kiqvf"]
+[ext_resource type="Texture2D" path="res://assets/bg/wood/layer0.png" id="2_p0xwh"]
+[ext_resource type="Texture2D" path="res://assets/bg/wood/layer1.png" id="3_hyovi"]
+[ext_resource type="Texture2D" path="res://assets/bg/wood/layer2.png" id="4_kx526"]
+[ext_resource type="Texture2D" path="res://assets/bg/wood/layer3.png" id="5_edipj"]
+[ext_resource type="Texture2D" path="res://assets/bg/wood/layer4.png" id="6_6i0lo"]
+[ext_resource type="Texture2D" path="res://assets/bg/wood/tree1.png" id="7_35en6"]
+[ext_resource type="Texture2D" path="res://assets/bg/wood/rocks1.png" id="8_dg0n6"]
+[ext_resource type="Texture2D" path="res://assets/bg/wood/tree2.png" id="9_b1uh1"]
+[ext_resource type="Texture2D" path="res://assets/bg/wood/cart1.png" id="10_u0asi"]
+[ext_resource type="Texture2D" path="res://assets/bg/wood/tree3.png" id="11_5apsh"]
+[ext_resource type="Texture2D" path="res://assets/bg/wood/rocks2.png" id="12_om3bv"]
+[ext_resource type="Texture2D" path="res://assets/bg/wood/tree4.png" id="13_5603n"]
+[ext_resource type="Texture2D" path="res://assets/bg/wood/tree5.png" id="14_s8c8e"]
+[ext_resource type="Script" path="res://scripts/world/hotspot.gd" id="15_f5dva"]
+[ext_resource type="Texture2D" path="res://assets/bg/wood/tree6.png" id="16_um6yl"]
+[ext_resource type="Script" path="res://scripts/world/fog.gd" id="17_jqpa2"]
+[ext_resource type="Texture2D" path="res://assets/bg/wood/corpse1.png" id="18_kcm0q"]
+[ext_resource type="Script" path="res://scripts/world/cond_sprite.gd" id="19_tfw24"]
+[ext_resource type="Texture2D" path="res://assets/bg/wood/mound1.png" id="20_0fbj8"]
+[ext_resource type="Texture2D" path="res://assets/bg/wood/herb1.png" id="21_tybdh"]
+
+[sub_resource type="Gradient" id="Gradient_q1h5f"]
+offsets = PackedFloat32Array(0, 0.08, 0.92, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.85, 1, 1, 1, 0.85, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_rrj8u"]
+offsets = PackedFloat32Array(0, 0.7, 0.71, 1)
+colors = PackedColorArray(0.47843137, 0.4627451, 0.5019608, 1, 0.47843137, 0.4627451, 0.5019608, 1, 0.78431374, 0.76862746, 0.78431374, 1, 0.78431374, 0.76862746, 0.78431374, 1)
+
+[node name="wood" type="Node2D"]
+script = ExtResource("1_kiqvf")
+place = "잿빛 숲"
+width = 1000
+music = "res://assets/audio/music/wood.ogg"
+ambience = "res://assets/audio/amb/wind.ogg"
+dark = 0.12
+
+[node name="Dark" type="CanvasModulate" parent="."]
+
+[node name="Layers" type="Node2D" parent="."]
+
+[node name="Layer0" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer0"]
+texture = ExtResource("2_p0xwh")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer1" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0.1, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer1"]
+texture = ExtResource("3_hyovi")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer2" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0.25, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer2"]
+texture = ExtResource("4_kx526")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer3" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0.55, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer3"]
+texture = ExtResource("5_edipj")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer4" type="Parallax2D" parent="Layers"]
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer4"]
+texture = ExtResource("6_6i0lo")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Props" type="Node2D" parent="."]
+
+[node name="Tree1" type="Sprite2D" parent="Props"]
+position = Vector2(17, 102)
+texture = ExtResource("7_35en6")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Rocks1" type="Sprite2D" parent="Props"]
+position = Vector2(148, 191)
+texture = ExtResource("8_dg0n6")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Tree2" type="Sprite2D" parent="Props"]
+position = Vector2(224, 124)
+texture = ExtResource("9_b1uh1")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Cart1" type="Sprite2D" parent="Props"]
+position = Vector2(358, 178)
+texture = ExtResource("10_u0asi")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Tree3" type="Sprite2D" parent="Props"]
+position = Vector2(515, 97)
+texture = ExtResource("11_5apsh")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Rocks2" type="Sprite2D" parent="Props"]
+position = Vector2(628, 192)
+texture = ExtResource("12_om3bv")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Tree4" type="Sprite2D" parent="Props"]
+position = Vector2(756, 109)
+texture = ExtResource("13_5603n")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Tree5" type="Sprite2D" parent="Props"]
+position = Vector2(849, 76)
+texture = ExtResource("14_s8c8e")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Hotspots" type="Node2D" parent="."]
+
+[node name="w_cart" type="Node2D" parent="Hotspots"]
+position = Vector2(380, 200)
+script = ExtResource("15_f5dva")
+label = "부서진 마차"
+run = "w_cart"
+height = 30.0
+
+[node name="w_rocks" type="Node2D" parent="Hotspots"]
+position = Vector2(165, 200)
+script = ExtResource("15_f5dva")
+label = "재에 덮인 바위"
+run = "w_rocks"
+height = 22.0
+
+[node name="w_tree" type="Node2D" parent="Hotspots"]
+position = Vector2(262, 200)
+script = ExtResource("15_f5dva")
+label = "불탄 고목"
+run = "w_tree"
+height = 60.0
+
+[node name="w_mark" type="Node2D" parent="Hotspots"]
+position = Vector2(760, 200)
+script = ExtResource("15_f5dva")
+label = "표식이 새겨진 나무"
+run = "w_mark"
+height = 60.0
+
+[node name="w_herb" type="Node2D" parent="Hotspots"]
+position = Vector2(640, 200)
+script = ExtResource("15_f5dva")
+label = "잿빛 약초"
+run = "w_herb"
+height = 16.0
+when = "!w_herb_taken"
+
+[node name="w_corwin" type="Node2D" parent="Hotspots"]
+position = Vector2(470, 200)
+script = ExtResource("15_f5dva")
+kind = 0
+label = "코윈"
+run = "w_corwin"
+look = "corwin"
+
+[node name="w_bran" type="Node2D" parent="Hotspots"]
+position = Vector2(820, 200)
+script = ExtResource("15_f5dva")
+kind = 0
+label = "브란"
+run = "w_bran"
+look = "bran"
+
+[node name="w_exit" type="Node2D" parent="Hotspots"]
+position = Vector2(985, 200)
+script = ExtResource("15_f5dva")
+kind = 2
+label = "숲 깊은 곳"
+run = "w_exit"
+face = 1
+
+[node name="Front" type="Node2D" parent="."]
+z_index = 50
+
+[node name="Tree6" type="Sprite2D" parent="Front"]
+position = Vector2(942, 126)
+texture = ExtResource("16_um6yl")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Fog" type="Node2D" parent="."]
+position = Vector2(0, 150)
+script = ExtResource("17_jqpa2")
+color = Color(0.69411767, 0.67058825, 0.6509804, 0.3)
+
+[node name="Corpse1" type="Sprite2D" parent="."]
+position = Vector2(420, 194)
+texture = ExtResource("18_kcm0q")
+centered = false
+script = ExtResource("19_tfw24")
+when = "!cart_done"
+
+[node name="Mound1" type="Sprite2D" parent="."]
+position = Vector2(422, 169)
+texture = ExtResource("20_0fbj8")
+centered = false
+script = ExtResource("19_tfw24")
+when = "cart_done"
+
+[node name="Herb1" type="Sprite2D" parent="."]
+position = Vector2(641, 190)
+texture = ExtResource("21_tybdh")
+centered = false
+script = ExtResource("19_tfw24")
+when = "!w_herb_taken"
+
+[node name="Ash" type="CPUParticles2D" parent="."]
+z_index = 60
+position = Vector2(500, 135)
+amount = 177
+lifetime = 14.0
+preprocess = 14.0
+emission_shape = 3
+emission_rect_extents = Vector2(520, 145)
+direction = Vector2(-0.1, 1)
+spread = 12.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 8.0
+initial_velocity_max = 18.0
+scale_amount_min = 0.9
+scale_amount_max = 1.7
+color_ramp = SubResource("Gradient_q1h5f")
+color_initial_ramp = SubResource("Gradient_rrj8u")

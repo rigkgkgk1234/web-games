@@ -23,6 +23,8 @@ var _glow: Sprite2D
 
 func _ready() -> void:
 	texture = TEX
+	energy = 1.0
+	blend_mode = Light2D.BLEND_MODE_MIX   # 빛이 겹쳐도 본래 색보다 밝아지지 않게
 	_glow = Sprite2D.new()
 	_glow.texture = TEX
 	var m := CanvasItemMaterial.new()
@@ -40,7 +42,6 @@ func set_dark(x: float) -> void:
 
 func _fit() -> void:
 	texture_scale = radius * 2.0 / TEX.width
-	energy = dark
 	if _glow:
 		_glow.scale = Vector2.ONE * texture_scale * 0.6
 		_glow.modulate = Color(glow_color * (0.22 * (0.4 + dark)), 1.0)

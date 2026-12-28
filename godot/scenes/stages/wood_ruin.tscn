@@ -1,0 +1,154 @@
+[gd_scene load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/stage.gd" id="1_37if0"]
+[ext_resource type="Texture2D" path="res://assets/bg/wood_ruin/layer0.png" id="2_qojsj"]
+[ext_resource type="Texture2D" path="res://assets/bg/wood_ruin/layer1.png" id="3_ok4lf"]
+[ext_resource type="Texture2D" path="res://assets/bg/wood_ruin/layer2.png" id="4_nkwia"]
+[ext_resource type="Texture2D" path="res://assets/bg/wood_ruin/layer3.png" id="5_siuxe"]
+[ext_resource type="Texture2D" path="res://assets/bg/wood_ruin/layer4.png" id="6_vkcr4"]
+[ext_resource type="Texture2D" path="res://assets/bg/wood_ruin/house1.png" id="7_7v738"]
+[ext_resource type="Texture2D" path="res://assets/bg/wood_ruin/fence1.png" id="8_bqosw"]
+[ext_resource type="Texture2D" path="res://assets/bg/wood_ruin/well1.png" id="9_5scoc"]
+[ext_resource type="Texture2D" path="res://assets/bg/wood_ruin/house2.png" id="10_4p5bq"]
+[ext_resource type="Texture2D" path="res://assets/bg/wood_ruin/grave1.png" id="11_cslfi"]
+[ext_resource type="Texture2D" path="res://assets/bg/wood_ruin/grave2.png" id="12_yfqop"]
+[ext_resource type="Texture2D" path="res://assets/bg/wood_ruin/tree1.png" id="13_i0haj"]
+[ext_resource type="Texture2D" path="res://assets/bg/wood_ruin/ruinwall1.png" id="14_wkn8o"]
+[ext_resource type="Script" path="res://scripts/world/fog.gd" id="15_rr1pc"]
+
+[sub_resource type="Gradient" id="Gradient_eg3c5"]
+offsets = PackedFloat32Array(0, 0.08, 0.92, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.85, 1, 1, 1, 0.85, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_1wpde"]
+offsets = PackedFloat32Array(0, 0.7, 0.71, 1)
+colors = PackedColorArray(0.47843137, 0.4627451, 0.5019608, 1, 0.47843137, 0.4627451, 0.5019608, 1, 0.78431374, 0.76862746, 0.78431374, 1, 0.78431374, 0.76862746, 0.78431374, 1)
+
+[node name="wood_ruin" type="Node2D"]
+script = ExtResource("1_37if0")
+place = "느릅골 — 버려진 마을"
+width = 720
+music = "res://assets/audio/music/wood.ogg"
+ambience = "res://assets/audio/amb/wind.ogg"
+dark = 0.18
+
+[node name="Dark" type="CanvasModulate" parent="."]
+
+[node name="Layers" type="Node2D" parent="."]
+
+[node name="Layer0" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer0"]
+texture = ExtResource("2_qojsj")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer1" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0.1, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer1"]
+texture = ExtResource("3_ok4lf")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer2" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0.25, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer2"]
+texture = ExtResource("4_nkwia")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer3" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0.55, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer3"]
+texture = ExtResource("5_siuxe")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer4" type="Parallax2D" parent="Layers"]
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer4"]
+texture = ExtResource("6_vkcr4")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Props" type="Node2D" parent="."]
+
+[node name="House1" type="Sprite2D" parent="Props"]
+position = Vector2(24, 128)
+texture = ExtResource("7_7v738")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Fence1" type="Sprite2D" parent="Props"]
+position = Vector2(128, 184)
+texture = ExtResource("8_bqosw")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Well1" type="Sprite2D" parent="Props"]
+position = Vector2(243, 154)
+texture = ExtResource("9_5scoc")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="House2" type="Sprite2D" parent="Props"]
+position = Vector2(334, 120)
+texture = ExtResource("10_4p5bq")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Grave1" type="Sprite2D" parent="Props"]
+position = Vector2(475, 181)
+texture = ExtResource("11_cslfi")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Grave2" type="Sprite2D" parent="Props"]
+position = Vector2(495, 181)
+texture = ExtResource("12_yfqop")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Tree1" type="Sprite2D" parent="Props"]
+position = Vector2(509, 101)
+texture = ExtResource("13_i0haj")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Ruinwall1" type="Sprite2D" parent="Props"]
+position = Vector2(600, 150)
+texture = ExtResource("14_wkn8o")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Hotspots" type="Node2D" parent="."]
+
+[node name="Front" type="Node2D" parent="."]
+z_index = 50
+
+[node name="Fog" type="Node2D" parent="."]
+position = Vector2(0, 150)
+script = ExtResource("15_rr1pc")
+color = Color(0.69411767, 0.67058825, 0.6509804, 0.35)
+
+[node name="Ash" type="CPUParticles2D" parent="."]
+z_index = 60
+position = Vector2(360, 135)
+amount = 127
+lifetime = 14.0
+preprocess = 14.0
+emission_shape = 3
+emission_rect_extents = Vector2(380, 145)
+direction = Vector2(-0.1, 1)
+spread = 12.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 8.0
+initial_velocity_max = 18.0
+scale_amount_min = 0.9
+scale_amount_max = 1.7
+color_ramp = SubResource("Gradient_eg3c5")
+color_initial_ramp = SubResource("Gradient_1wpde")

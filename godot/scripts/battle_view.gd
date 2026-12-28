@@ -3,8 +3,13 @@ extends Node
 ## 전투 화면: 무대 연출과 명령 고르기. 규칙은 battle_core.gd 가 맡습니다.
 
 # 서는 자리: 화면 x, 높이 보정
-const PSLOTS := [Vector2(206, 3), Vector2(180, -5), Vector2(154, 4)]
+const PSLOTS := [Vector2(206, 3), Vector2(180, -5), Vector2(154, 4), Vector2(128, -4), Vector2(102, 2)]
 const ESLOTS := [Vector2(294, 3), Vector2(332, -6), Vector2(370, 4), Vector2(408, -5), Vector2(446, 2)]
+const HUGE_X := 384.0
+# 적의 체력 막대 아래에 찍는 상태 점
+const DOTS := {"poison": "7ad07a", "burn": "ff9040", "stun": "f0e060", "vuln": "ff7a6a", "atkUp": "f0a040", "guard": "8ab0ff", "evade": "c0c0d0"}
+# 때리지 않는 의도: 글자와 색
+const INTENT := {"aoe": ["전체", "f0a060"], "buff": ["강화", "f0c060"], "def": ["방어", "8ab0ff"], "heal": ["흡수", "9ad07a"], "summon": ["부름", "c0a0e0"]}
 const TUT := {
 	"basic": ["전투의 기본", "위쪽 줄은 *행동 순서*입니다. 빠른 쪽이 더 자주 움직입니다.\n\n적의 머리 위 표시는 *다음에 할 행동*과 노리는 대상입니다. 빨갛게 깜박이는 칼 표시는 강한 공격이니 대비해야 합니다.\n\n기본 공격은 일행이 함께 쓰는 *빛*을 1 모읍니다. 강한 기술은 빛을 씁니다.\n\n재그림자에게 맞으면 이름 옆의 *재* 칸(○)이 채워집니다. 칸이 모두 차면 *잠식*되어 큰 피해를 입고 한 차례 쉬게 됩니다.\n\n*방어*는 받는 피해를 절반으로 줄이고 빛을 1 모읍니다."],
 	"mira": ["함께 싸우기", "미라의 *등불 휘두르기*가 재그림자처럼 재로 된 적에 닿으면, 잠시 뒤 재가 흩뿌려지며 피해가 더 들어갑니다.\n\n*따스한 빛*은 체력을 돌려주고 쌓인 재를 털어냅니다.\n\n이안의 *수호*로 적이 노리는 동료를 대신 막을 수 있습니다.\n\n빛 막대 아래의 *자동* 단추를 누르면 일행이 알아서 싸웁니다. 전투가 어려우면 설정에서 *이야기* 난이도로 바꿀 수 있습니다."],
@@ -23,11 +28,13 @@ var _cmd: BattleCore.Unit # 명령을 고르는 중인 동료
 var _menu := true
 var _targets := {}        # 고를 수 있는 대상 Unit → 할 일
 var _home := {}
-# 화면에 보이는 체력 · 재 · 쓰러짐. 계산은 행동 하나를 통째로 먼저 끝내므로, 화면은 맞는 장면마다 한 대씩 따라감
+var _slot := {}           # 적이 선 자리 번호
+# 화면에 보이는 체력 · 막는 양 · 재 · 쓰러짐. 계산은 행동 하나를 통째로 먼저 끝내므로, 화면은 맞는 장면마다 한 대씩 따라감
 var _vis := {}
 var _hit_at := {}
 var _pend := 0
 var _moved: Array[Character] = []
+var _spk := RegEx.create_from_string("^([^@/]+)(?:@([a-z_0-9]+))?(?:/(.+))?$")
 
 @onready var game: Game = owner
 @onready var world: World = game.get_node("%World")
@@ -125,21 +132,33 @@ func _fight(tries: int) -> String:
 	game.explore.active = false
 	game._hud(false)
 	var S := State
-	B = BattleCore.new(def, def.party, {
+	var fighters: Array = def.get("party", S.party)
+	if tries == 0:   # 아직 고르지 않은 갈래가 있으면 싸우기 전에 고름
+		await LevelUp.pick_all(ui, S.pending_heroes(fighters.filter(func(p): return p in S.party and p not in def.get("bench", []))))
+		if tok != token:
+			return "cancelled"
+	B = BattleCore.new(def, fighters, {
 		"diff": S.settings.diff, "items": S.items, "lv": S.lv, "picks": S.picks, "looks": S.look,
-		"charm": S.items.has("charm"), "assist": tries,
+		"charm": S.items.has("charm"), "assist": tries, "chapter": S.chapter, "skills": S.skills,
+		"names": S.names.size(), "mira_weak": S.val("mira_weak"),
 	})
 	# 이야기가 벌어지던 그 자리에서 싸움
-	world.load_stage(def.scene, world.cam_x if world.stage_id == def.scene else float(def.cam))
+	if world.stage_id == def.scene:
+		var dark := world.stage.dark
+		world.load_stage(def.scene, world.cam_x)
+		world.set_dark(minf(dark, 0.62))   # 너무 어두우면 싸우는 모습이 안 보이므로 조금 밝힘
+	else:
+		world.load_stage(def.scene, float(def.get("cam", 0)))
 	_home = {}
+	_slot = {}
 	_moved = []
 	var foes: Array[Character] = []
 	var heroes := B.party()
 	heroes.sort_custom(func(a, b): return a.row < b.row)
 	for i in heroes.size():
 		_place(heroes[i], PSLOTS[i], 1, 10)
-	for i in B.enemies().size():
-		foes.append(_place(B.enemies()[i], ESLOTS[i], -1, 8))
+	for u in B.enemies():
+		foes.append(_place_enemy(u))
 	if tries == 0:
 		for a in foes:   # 처음 싸울 때: 오른쪽에서 스며 나오며 다가옴
 			a.position.x += 34
@@ -151,7 +170,7 @@ func _fight(tries: int) -> String:
 	ui._clear(cmds)
 	_render()
 	box.show()
-	Audio.music(def.music)
+	Audio.music(def.get("music", "battle"))
 	Audio.ambience(world.stage.ambience)
 	await ui.fade(false, 0.35)
 	if tok != token:
@@ -167,7 +186,7 @@ func _fight(tries: int) -> String:
 			return "cancelled"
 	if def.has("tutorial"):
 		await game.tutorial(def.tutorial, TUT[def.tutorial])
-	await _play(B.start_says())
+	await _play(B.pending_say)
 	while B.outcome == "":
 		if tok != token:
 			return "cancelled"
@@ -176,7 +195,7 @@ func _fight(tries: int) -> String:
 		await _play(t.ev)
 		if tok != token:
 			return "cancelled"
-		if t.skip or B.outcome != "":
+		if u == null or t.skip or B.outcome != "":
 			continue
 		cur = u
 		_render()
@@ -188,8 +207,8 @@ func _fight(tries: int) -> String:
 			ev = B.enemy_act(u)
 		else:
 			var c: Dictionary
-			if auto:
-				await _wait(0.2)
+			if auto or u.channel:
+				await _wait(0.35 if u.channel else 0.2)
 				c = B.auto(u)
 			else:
 				_cmd = u
@@ -209,16 +228,18 @@ func _fight(tries: int) -> String:
 	if win or losable:
 		for k in B.used:
 			S.item(k, -B.used[k])
+		S.rested += B.rested
+	var won := "버텨 냈다" if def.has("survive") else "승리"
 	if win:
 		Audio.sfx("victory")
-		msg("승리")
+		msg(won + ("!" if def.has("survive") else ""))
 	else:
 		msg("…" if losable else "쓰러졌다")
 	await _wait(1.3 if win else 1.1)
 	if tok != token:
 		return "cancelled"
 	if win or losable:
-		await LevelUp.reward(ui, "승리" if win else "전투 끝", int(DB.d.xp_gain.get(id, 0)))
+		await LevelUp.reward(ui, won if win else "전투 끝", int(DB.d.xp_gain.get(id, 0)))
 	if tok != token:
 		return "cancelled"
 	_close()
@@ -226,12 +247,22 @@ func _fight(tries: int) -> String:
 
 
 func _place(u: BattleCore.Unit, slot: Vector2, face: int, z: int) -> Character:
-	var a := world.spawn("b:%d" % u.uid, u.look, world.cam_x + slot.x, face, u.mon)
+	var a := world.spawn("b:%d" % u.uid, u.look, world.cam_x + slot.x, face, "mon" if u.mon else "char")
 	a.position.y += slot.y
 	a.z_index = z
 	a.light_on = u.id == "mira"
 	_home[u] = a.position.x
 	return a
+
+
+# 비어 있는 자리에 세움 (거대한 적이 있으면 앞쪽 자리만)
+func _place_enemy(u: BattleCore.Unit) -> Character:
+	if u.huge:
+		return _place(u, Vector2(HUGE_X, 0), -1, 4)
+	var huge := B.enemies().any(func(e): return e.huge)
+	var free := range(3 if huge else 5).filter(func(i): return not B.enemies().any(func(e): return e != u and _slot.get(e, -1) == i))
+	_slot[u] = free[0] if free else randi() % (3 if huge else 5)
+	return _place(u, ESLOTS[_slot[u]] - Vector2(20 + _slot[u] * 8 if huge else 0, 0), -1, 8)
 
 
 # ───── 명령 고르기 ─────
@@ -282,7 +313,7 @@ func _open_menu() -> void:
 	for sk: String in _cmd.skills + ["guard"]:
 		var S: Dictionary = DB.d.skills[sk]
 		var cost := "빛 %d" % S.cost if S.has("cost") else "빛 +%d" % S.gain if S.has("gain") else ""
-		_row(g, S.name, cost, func(): _pick_target({"skill": sk}, S.name, S.desc, S.tgt), B.can_use(sk))
+		_row(g, S.name, cost, func(): _pick_target({"skill": sk}, S.name, S.desc, S.tgt), B.can_use(_cmd, sk))
 	if B.consumables():
 		_row(g, "물건", "", _open_items)
 	ui.focus_first()
@@ -311,9 +342,12 @@ func _pick_target(c: Dictionary, name: String, desc: String, tgt: String) -> voi
 	cmds.add_child(p)
 	var list: Array[BattleCore.Unit] = []
 	if tgt == "enemy":
-		list = B.enemies()
+		list = B.targetable()
 	elif tgt == "ally":
-		list = B.party()
+		var other: bool = DB.d.skills.get(c.get("skill", ""), {}).has("noSelf")
+		list = B.party().filter(func(u): return not other or u != _cmd)
+	elif tgt == "fallen":
+		list = B.fallen()
 	for u in list:
 		var fn := func():
 			c.target = u
@@ -325,7 +359,7 @@ func _pick_target(c: Dictionary, name: String, desc: String, tgt: String) -> voi
 		_row(cmds, "사용", "", fn, true, "confirm")
 		# 자신 · 모두에게 쓰는 것도 무대의 그 사람을 눌러 쓸 수 있게
 		for u in B.units:
-			if not u.dead and (not u.hero if tgt == "allEnemies" else u.hero and (tgt == "party" or u == _cmd)):
+			if not u.dead and (not u.hero and not u.untouchable if tgt in ["allEnemies", "randomEnemies"] else u.hero and (tgt in ["party", "allAllies"] or u == _cmd)):
 				_targets[u] = fn
 	_back_row()
 	_render()
@@ -376,12 +410,15 @@ func _render() -> void:
 	ui.get_node("%Light").queue_redraw()
 	ui.get_node("%Timeline").queue_redraw()
 	ui.get_node("%Party").queue_redraw()
+	ui.get_node("%Counter").visible = def.has("survive")
+	if def.has("survive"):
+		ui.get_node("%CounterText").text = "버티기 %d / %d" % [mini(B.round_no, def.survive), def.survive]
 
 
 func _sync_vis() -> void:
 	_vis = {}
 	for u in B.units:
-		_vis[u] = {"hp": u.hp, "ash": u.ash, "dead": u.dead}
+		_vis[u] = {"hp": u.hp, "sh": u.st.get("shield", 0), "ash": u.ash, "dead": u.dead}
 
 
 func shown(u: BattleCore.Unit) -> Dictionary:
@@ -397,15 +434,15 @@ func _actor(u: BattleCore.Unit) -> Character:
 
 
 func _head_y(u: BattleCore.Unit) -> float:
-	return _actor(u).position.y - 44
+	return _actor(u).position.y - (100 if u.huge else 52 if u.big else 26 if u.look == "hound" else 44)
 
 
 func draw_marks(m: Marks) -> void:
 	var cam := roundf(world.cam_x)
 	for u in B.units:
 		var a := _actor(u)
-		var v: Dictionary = _vis[u]
-		if a == null or v.dead or a.modulate.a < 0.5:
+		var v = _vis.get(u)
+		if a == null or v == null or v.dead or a.modulate.a < 0.5:
 			continue
 		var x := roundf(a.position.x - cam)
 		var y := a.position.y
@@ -417,17 +454,24 @@ func draw_marks(m: Marks) -> void:
 			if targeted(u):
 				_arrow(m, x, top - (21 if cur == u else 9) + bob, Color("8ad070"), Color("0e2008"))
 			continue
-		m.box(x - 13, y + 3, 26, 4, Color("100c16"))
-		m.box(x - 12, y + 4, 24, 2, Color("3a1a1e"))
-		m.box(x - 12, y + 4, roundf(24.0 * v.hp / u.max_hp), 2, Color("e0604a") if float(v.hp) / u.max_hp < 0.35 else Color("c04a4a"))
-		if u.guard:
-			m.box(x - 12, y + 8, 3, 3, Color("8ab0ff"))
-		if u.stun > 0:
-			m.box(x - 8, y + 8, 3, 3, Color("f0e060"))
-		if B.outcome == "":
-			_intent(m, u, x, y - (46 if a.mon else 48), 0.25 if m.covered(a.position.x) else 1.0)
+		if not u.untouchable:
+			var w := 60.0 if u.huge else 34.0 if u.big else 24.0
+			var x0 := x - w / 2
+			m.box(x0 - 1, y + 3, w + 2, 4, Color("100c16"))
+			m.box(x0, y + 4, w, 2, Color("3a1a1e"))
+			m.box(x0, y + 4, roundf(w * v.hp / u.max_hp), 2, Color("e0604a") if float(v.hp) / u.max_hp < 0.35 else Color("c04a4a"))
+			if v.sh:
+				m.box(x0, y + 2, minf(w, roundf(w * v.sh / u.max_hp)), 1, Color("a8c8ff"))
+			var px := x0
+			for k in DOTS:
+				if u.st.get(k):
+					m.box(px, y + 8, 3, 3, Color(DOTS[k]))
+					px += 4
+		var top := maxf(28, y - (DB.d.mons[u.look].foot - (18 if u.huge else 0) if a.mon else 48))
+		if B.outcome == "" and not u.intent.is_empty():
+			_intent(m, u, x, top, 0.25 if m.covered(a.position.x) else 1.0)
 		if targeted(u):
-			_arrow(m, x, y - (72 if a.mon else 74) + bob, Color("8ad070"), Color("0e2008"))
+			_arrow(m, x, top - 26 + bob, Color("8ad070"), Color("0e2008"))
 
 
 func _arrow(m: Marks, x: float, y: float, col: Color, dark: Color) -> void:
@@ -443,10 +487,11 @@ func _arrow(m: Marks, x: float, y: float, col: Color, dark: Color) -> void:
 
 func _intent(m: Marks, u: BattleCore.Unit, x: float, y: float, alpha: float) -> void:
 	var A := B.act_of(u)
-	var label := "방어"
-	var col := Color("8ab0ff")
-	if A.kind != "def":
-		label = u.intent.target.name if u.intent.target else ""
+	var strike: bool = A.kind in ["atk", "heavy"]
+	var label: String = INTENT.get(A.kind, ["…", ""])[0]
+	var col := Color(INTENT.get(A.kind, ["", "a098a8"])[1])
+	if strike:
+		label = "전체" if A.get("aoe", false) else u.intent.target.name if u.intent.target else ""
 		col = Color("f4ecdc")
 	if A.kind == "heavy":
 		col = Color("ff6a50") if sin(m.t * 8) > -0.3 else Color("c04030")
@@ -461,6 +506,12 @@ func _intent(m: Marks, u: BattleCore.Unit, x: float, y: float, alpha: float) -> 
 		m.box(ix, iy, 5, 4, col)
 		m.box(ix + 1, iy + 4, 3, 1, col)
 		m.box(ix + 2, iy + 5, 1, 1, col)
+	elif A.kind == "aoe":
+		for i in 3:
+			m.box(ix, iy + 1 + i * 2, 5, 1, col)
+	elif not strike:
+		m.box(ix + 2, iy, 1, 6, col)
+		m.box(ix, iy + 2, 5, 1, col)
 	else:
 		for i in 5:
 			m.box(ix + i, iy + 5 - i, 1, 1, col)
@@ -494,7 +545,8 @@ func _slide(a: Character, x: float, dur: float) -> void:
 
 
 func _rest_pose(u: BattleCore.Unit) -> String:
-	return "kneel" if u.dead else "guard" if u.guard else ""
+	var s := u.st
+	return "kneel" if u.dead or u.yielded else "guard" if s.has("guard") or s.has("wall") or s.has("taunt") else ""
 
 
 # 재 칸 수 → 얼룩 (1 ~ 2칸은 그대로, 3칸부터 묻기 시작해 다 차기 직전에 가장 많이)
@@ -528,7 +580,7 @@ func _play(evs: Array) -> void:
 			"act":
 				var tgt: BattleCore.Unit = null
 				for x in evs.slice(i + 1):
-					if x.t in ["hit", "heal", "redirect"]:
+					if x.t in ["hit", "miss", "rest", "heal", "redirect"]:
 						tgt = x.get("u", x.get("from"))
 						break
 				await _anim_act(e, tgt)
@@ -539,7 +591,13 @@ func _play(evs: Array) -> void:
 				a.position.x = _actor(e.from).position.x + 12
 				a.pose = "guard"
 				a.busy = true
-				_moved.append(a)
+				if a not in _moved:
+					_moved.append(a)
+			"hit":
+				_anim_hit(e)
+				await _wait(0.13 if e.src and not e.src.hero and evs.filter(func(x): return x.t == "hit").size() > 2 else 0.24)
+				if tok == token and e.died:
+					await _anim_death(e.u)
 			_:
 				await _show_event(e)
 		if tok != token:
@@ -557,7 +615,9 @@ func _play(evs: Array) -> void:
 		var a := _actor(u)
 		if a.mon:
 			continue
-		a.rest_pose = "kneel" if a.rest_pose == "kneel" else _rest_pose(u)
+		if u.hero and not u.dead:   # 숨은 동료는 흐릿하게
+			a.modulate.a = 0.55 if u.st.has("hidden") else 1.0
+		a.rest_pose = _rest_pose(u)
 		if a.hurt_t <= 0:
 			a.pose = a.rest_pose
 	_render()
@@ -567,11 +627,50 @@ func _show_event(e: Dictionary) -> void:
 	match e.t:
 		"say":
 			await _say(e.lines)
-		"hit":
-			_anim_hit(e)
-			await _wait(0.24)
-			if e.died and active:
-				await _anim_death(e.u)
+		"round":
+			if def.has("survive") and e.n <= def.survive:
+				msg("%d번째 고비" % e.n)
+		"miss":
+			_float(e.u, 0, "빗나감", "a8b0c0")
+			Audio.sfx("miss")
+			await _wait(0.2)
+		"rest":
+			_vis[e.u].dead = true
+			Audio.sfx("light")
+			world.fx.pillar(_actor(e.u).position.x, Color("fff6d0"), 1.0)
+			_burst(e.u, 20, "fff6d0", 24, 30, 40, -30)
+			_float(e.u, -6, "잠들다", "fff6d0", true)
+			_actor(e.u).fade = -1.4
+			await _wait(0.7)
+		"spawn":
+			_vis[e.u] = {"hp": e.u.hp, "sh": 0, "ash": 0, "dead": false}
+			var a := _place_enemy(e.u)
+			a.modulate.a = 0
+			a.fade = 2.5
+			_burst(e.u, 24, "4a4650", 20, 40, 20)
+			Audio.sfx("whoosh")
+			await _wait(0.3)
+		"revive":
+			var a := _actor(e.u)
+			_vis[e.u].dead = false
+			a.modulate.a = 1
+			a.rest_pose = ""
+			a.pose = ""
+			a.hurt_t = 0
+			world.fx.pillar(a.position.x, Color("fff6d0"), 0.7)
+			_float(e.u, -8, "일어섰다", "fff6d0")
+			Audio.sfx("light", 0.8)
+			await _wait(0.32)
+		"shield":
+			_vis[e.u].sh = e.sh
+			world.fx.ring(Vector2(_actor(e.u).position.x, _head_y(e.u) + 24), Color("a8c8ff"))
+		"call":
+			world.fx.pillar(_actor(e.u).position.x)
+			_float(e.u, -6, "이름을 부른다", "fff6d0")
+			Audio.sfx("light")
+			await _wait(0.5)
+		"protectFail":
+			msg("미라가 쓰러졌다…")
 		"heal":
 			_vis[e.u].hp = e.hp
 			if e.n > 0:
@@ -599,7 +698,23 @@ func _show_event(e: Dictionary) -> void:
 				ui.get_node("%Light").gained(e.n)
 				Audio.sfx("light" if e.n >= 2 else "lightUp", 0.6 if e.n >= 2 else 1.0)
 		"status":
-			_float(e.u, 0, e.text, "a8c8ff" if e.u.hero else "f0c060")
+			var col := "a8c8ff" if e.u.hero else "f0c060"
+			var L: Array[BattleCore.Unit] = [e.u]
+			if e.all:   # 무리 모두에게: 글씨는 한가운데 위에 한 번, 각자에게는 빛 고리
+				L = B.party() if e.u.hero else B.enemies()
+				var x0 := INF
+				var x1 := -INF
+				var y := INF
+				for u in L:
+					x0 = minf(x0, _actor(u).position.x)
+					x1 = maxf(x1, _actor(u).position.x)
+					y = minf(y, _head_y(u))
+					world.fx.ring(Vector2(_actor(u).position.x, _head_y(u) + 24), Color(col))
+				marks.float_text(Vector2((x0 + x1) / 2, y - 6), e.text, Color(col))
+			else:
+				_float(e.u, 0, e.text, col)
+			for u in L:
+				_vis[u].sh = maxi(_vis[u].sh, u.st.get("shield", 0))
 			Audio.sfx("guard", 0.7)
 			await _wait(0.26)
 		"delay":
@@ -611,17 +726,23 @@ func _show_event(e: Dictionary) -> void:
 		"yield":
 			msg(DB.josa(e.u.name, "이", "가") + " 무릎을 꿇었다")
 			var a := _actor(e.u)
-			a.pose = "kneel"
-			a.rest_pose = "kneel"
-			a.hurt_t = 0
+			if not a.mon:
+				a.pose = "kneel"
+				a.rest_pose = "kneel"
+				a.hurt_t = 0
 
 
 func _say(lines: Array) -> void:
 	var tok := token
 	ui.get_node("%Party").hide()
 	for l in lines:
-		var who: PackedStringArray = l[0].split("/")
-		await ui.say({"who": who[0], "expr": who[1] if who.size() > 1 else "", "text": l[1], "at": "%s:%s" % [id, l[1]]})
+		var m := _spk.search(l[0])   # 이름@모습/표정
+		var who := m.get_string(1)
+		# 이 전투에 없는 동료의 대사는 건너뜀 (적으로 나와 있으면 그대로 말함)
+		var hero: String = DB.d.speakers.get(who, "")
+		if DB.d.heroes.has(hero) and not B.units.any(func(u): return (u.id if u.hero else u.look) == hero):
+			continue
+		await ui.say({"who": who, "look": m.get_string(2), "expr": m.get_string(3), "text": l[1], "at": "%s:%s" % [id, l[1]]})
 		if tok != token:
 			break
 	ui.hide_dialog()
@@ -636,8 +757,20 @@ func _anim_act(e: Dictionary, tgt: BattleCore.Unit) -> void:
 	a.busy = true
 	_moved.append(a)
 	if not u.hero:
-		if e.kind == "def":
-			a.pose = "cast"
+		if e.kind == "aoe":
+			a.flash_t = 0.15
+			if not a.mon:
+				a.pose = "cast"
+			world.shake(3, 0.35)
+			Audio.sfx("boom", 0.7)
+			for p in B.units:
+				if p.hero and not _vis[p].dead:
+					_burst(p, 24, "6a6670", 10, 40, 30)
+			await _wait(0.25)
+			return
+		if e.kind not in ["atk", "heavy"]:
+			if not a.mon:
+				a.pose = "cast"
 			a.flash_t = 0.12
 			await _wait(0.22)
 			return
@@ -649,7 +782,10 @@ func _anim_act(e: Dictionary, tgt: BattleCore.Unit) -> void:
 				return
 		if not a.mon:
 			a.pose = "walk1"
-		await _slide(a, minf(a.position.x, _actor(tgt).position.x + 24), 0.18)
+		var x := a.position.x - (16 if u.huge else 24)
+		if tgt and not e.aoe and not u.huge:
+			x = minf(a.position.x, _actor(tgt).position.x + (34 if u.big else 24))
+		await _slide(a, x, 0.18)
 		if tok != token:
 			return
 		if not a.mon:
@@ -659,17 +795,24 @@ func _anim_act(e: Dictionary, tgt: BattleCore.Unit) -> void:
 		a.pose = "cast"
 		Audio.sfx("item")
 		await _wait(0.25)
-	elif e.anim in ["cast", "guard"]:
-		a.pose = e.anim
+	elif e.anim in ["cast", "guard"] or e.tgt in ["ally", "self", "allAllies"]:
+		a.pose = "guard" if e.anim == "guard" else "cast"
 		Audio.sfx("guard" if e.anim == "guard" else "light", 0.7)
 		world.fx.ring(a.position - Vector2(0, 22), Color("a8c8ff") if e.anim == "guard" else Color("fff6d0"))
+		if e.tgt == "allEnemies":
+			for t in B.units:
+				if not t.hero and not _vis.get(t, {"dead": true}).dead:
+					world.fx.pillar(_actor(t).position.x, Color("fff0c0"), 0.6)
 		await _wait(0.32)
 	else:
 		# 대상 앞으로 달려가 침
+		var all: bool = e.anim == "sweep" or e.tgt == "allEnemies"
 		var x := INF
 		for t in B.units:
-			if not t.hero and not _vis[t].dead and (t == tgt or e.tgt == "allEnemies"):
-				x = minf(x, _actor(t).position.x - (30 if e.tgt == "allEnemies" else 22))
+			if not t.hero and _vis.has(t) and not _vis[t].dead and (t == tgt or all):
+				x = minf(x, _actor(t).position.x - (30 if all or t.big else 60 if t.huge else 22))
+		if x == INF:
+			x = a.position.x + 60
 		a.pose = "walk1"
 		Audio.sfx("move", 0.5)
 		await _slide(a, maxf(a.position.x, x), 0.2)
@@ -689,22 +832,36 @@ func _anim_act(e: Dictionary, tgt: BattleCore.Unit) -> void:
 func _anim_hit(e: Dictionary) -> void:
 	var u: BattleCore.Unit = e.u
 	var a := _actor(u)
+	if e.immune:
+		_float(u, 0, "무효", "a098a8")
+		return
 	_vis[u].hp = e.hp
+	_vis[u].sh = e.sh
+	var quiet: bool = e.poison or e.burn or e.ash   # 독 · 불 · 재로 줄어드는 피해
 	a.flash_t = 0.12
 	if not a.mon:
 		a.pose = "hurt"
 		a.hurt_t = 0.3
-	if not e.ash:
+	if not quiet:
 		world.fx.slash(Vector2(a.position.x, _head_y(u) + 18), Color("ffb0a0") if u.hero else Color.WHITE, -1 if u.hero else 1)
-	if u.shade:
+	if u.shade and not e.poison:
 		_burst(u, 16, "5a5660", 8, 40, 10)
-	var col := "c8c4d0" if e.ash else "ff8a7a" if u.hero else "ffe070" if e.crit else "ffffff"
-	_float(u, 0, str(e.dmg) + ("!" if e.crit else ""), col, e.crit, randf_range(-4, 4))
-	Audio.sfx("crit" if e.crit else "hit")
+	if e.saved:
+		_float(u, -12, "마지막 방패!", "f0b860")
+	var col := "7ad07a" if e.poison else "ff9040" if e.burn else "c8c4d0" if e.ash else "ff8a7a" if u.hero else "ffe070" if e.crit else "ffffff"
+	_float(u, 0, _dmg(e) + ("!" if e.crit else ""), col, e.crit, randf_range(-4, 4))
+	Audio.sfx("crit" if e.crit else "hit", 0.5 if e.poison else 1.0)
 	if e.crit or e.dmg > u.max_hp * 0.25:
 		world.shake(3, 0.22)
-	elif not e.ash:
+	elif not quiet:
 		world.shake(2, 0.16)
+
+
+# 막은 것이 있으면 함께 적음
+func _dmg(e: Dictionary) -> String:
+	if e.absorbed == 0:
+		return str(e.dmg)
+	return "%d (막음 %d)" % [e.dmg, e.absorbed] if e.dmg else "막음 %d" % e.absorbed
 
 
 # 빛에 닿은 재가 흩뿌려지며 피해가 한 번 더 들어감
@@ -715,8 +872,9 @@ func _burst_later(e: Dictionary) -> void:
 	if tok == token:
 		var at := Vector2(_actor(e.u).position.x, _head_y(e.u) + 18)
 		_vis[e.u].hp = e.hp
+		_vis[e.u].sh = e.sh
 		world.fx.scatter_ash(at)
-		marks.float_text(at + Vector2(16, -8), str(e.dmg), Color("fff0c8"), true)
+		marks.float_text(at + Vector2(16, -8), _dmg(e), Color("fff0c8"), true)
 		Audio.sfx("ashBurst")
 		if e.died:
 			await _wait(0.2)
@@ -728,6 +886,7 @@ func _burst_later(e: Dictionary) -> void:
 func _anim_death(u: BattleCore.Unit) -> void:
 	var a := _actor(u)
 	_vis[u].hp = 0
+	_vis[u].sh = 0
 	_vis[u].dead = true
 	Audio.sfx("death")
 	if u.hero:
@@ -738,9 +897,15 @@ func _anim_death(u: BattleCore.Unit) -> void:
 		a.modulate.a = 0.6
 		_float(u, -8, "쓰러짐", "ff8a7a")
 		await _wait(0.3)
+	elif u.boss and not a.mon:   # 사람 우두머리는 사라지지 않고 무릎을 꿇음
+		a.pose = "kneel"
+		a.rest_pose = "kneel"
+		a.hurt_t = 0
+		_burst(u, 30, "8a7a6a", 14, 40, 20)
+		await _wait(0.32)
 	else:
 		a.fade = -2.2
-		_burst(u, 20, "4a4650", 22, 60, 30)
+		_burst(u, 20, "4a4650" if u.shade else "8a3a3a", 50 if u.huge else 22, 60, 30)
 		await _wait(0.26)
 
 

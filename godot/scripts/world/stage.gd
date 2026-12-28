@@ -17,7 +17,11 @@ extends Node2D
 		_shade()
 
 
+var base_dark := 0.0   # 이 무대의 본래 어둠 (대본의 @dark 가 잠깐 바꿨다가 되돌림)
+
+
 func _ready() -> void:
+	base_dark = dark
 	_shade()
 
 
@@ -32,11 +36,12 @@ func _shade() -> void:
 			l.set_dark(dark)
 
 
+## 지금 조사할 수 있는 곳 (조건이 맞는 것만)
 func hotspots() -> Array[Hotspot]:
 	var out: Array[Hotspot] = []
 	var n := get_node_or_null("Hotspots")
 	if n:
-		out.assign(n.get_children())
+		out.assign(n.get_children().filter(func(h): return Cond.check(h.when, State.val)))
 	return out
 
 

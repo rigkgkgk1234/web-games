@@ -2,9 +2,12 @@ class_name Cond
 ## 대본의 조건식:  a >= 3 && !b || c == 'x'
 
 static var _re: RegEx
+static var _known := {}   # 식 → 나눈 낱말 (무대에서 매 장면 살피므로 한 번만 나눔)
 
 
 static func tokens(src: String) -> PackedStringArray:
+	if _known.has(src):
+		return _known[src]
 	if _re == null:
 		_re = RegEx.create_from_string("\\s*(>=|<=|==|!=|&&|\\|\\||[()!<>]|-?\\d+(?:\\.\\d+)?|'[^']*'|[A-Za-z_]\\w*)")
 	var out: PackedStringArray = []
@@ -17,6 +20,7 @@ static func tokens(src: String) -> PackedStringArray:
 			break
 		out.append(m.get_string(1))
 		pos = m.get_end()
+	_known[src] = out
 	return out
 
 

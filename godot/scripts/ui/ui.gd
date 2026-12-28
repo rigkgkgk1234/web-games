@@ -222,8 +222,8 @@ func choose(prompt: String, opts: Array, timed: float) -> int:
 		b.set_meta("ok", o.ok)
 		%List.add_child(b)
 	%TimerBar.visible = timed > 0
-	# 대화창이 없으면 인물이 가려지지 않게 위쪽에
-	%Choices.offset_bottom = 382.0 if dialog.visible else clampf(%Choices.get_combined_minimum_size().y + 40, 310, 500)
+	# 인물이 가려지지 않게 위쪽에 (선택지가 많으면 아래로 늘어남)
+	%Choices.offset_bottom = clampf(%Choices.get_combined_minimum_size().y + 40, 310, 382 if dialog.visible else 500)
 	%Choices.show()
 	Audio.sfx("choice")
 	choice = {"opts": opts, "timed": timed, "left": timed}
@@ -254,6 +254,12 @@ func toast(kind: String, id: String, n: int) -> void:
 		h.add_child(label("▲" if n > 0 else "▼", 20, Color("8ad08a") if n > 0 else Color("e0685a")))
 		_toast(h, 4.0)
 		Audio.sfx("trustUp" if n > 0 else "trustDown")
+	elif kind == "name":
+		_toast(label("이름을 기억했다 — " + DB.d.names[id].name, 20, DB.AMBER), 4.0)
+		Audio.sfx("name")
+	elif kind == "skill":
+		_toast(label("새 기술 — " + DB.d.skills[id].name, 20, DB.AMBER), 4.0)
+		Audio.sfx("levelUp")
 	else:
 		_toast(label("%s %+d" % [DB.d.items[id].name, n], 20), 4.0)
 		Audio.sfx("item")
@@ -342,6 +348,7 @@ func close() -> void:
 
 
 ## 글과 단추를 보여 주고 고른 값을 돌려줌 (닫으면 null). options: [[글, 값, 설명?]]
+## options: [글, 돌려줄 값, 설명, 잠긴 까닭]
 func ask(head: String, lines: Array, options: Array, closable := true) -> Variant:
 	var box := open(head, closable)
 	for s in lines:
@@ -354,6 +361,9 @@ func ask(head: String, lines: Array, options: Array, closable := true) -> Varian
 			answered.emit(o[1]))
 		if o.size() > 2:
 			b.text += "\n" + DB.wrap(o[2], 740, 24)
+		if o.size() > 3 and o[3] != "":
+			b.text += "\n잠김 · " + o[3]
+			b.disabled = true
 		box.add_child(b)
 	focus_first()
 	var v = await answered
@@ -403,7 +413,10 @@ func focus_first() -> void:
 	if _keys:
 		var list := _buttons()
 		if list:
-			list[0].grab_focus.call_deferred()
+			var b: Button = list[0]
+			await get_tree().process_frame
+			if is_instance_valid(b) and b.is_inside_tree():   # 그새 창이 닫혔을 수 있음
+				b.grab_focus()
 
 
 func _input(e: InputEvent) -> void:

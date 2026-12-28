@@ -2,7 +2,8 @@ class_name Game
 extends Control
 ## 게임 진행: 대본 실행기의 host, 장면 전환, 저장, 타이틀 · 메뉴
 
-const TITLES := [["서장", "재가 내리는 밤"]]
+const STORY := ["ch0", "ch1", "ch1_end"]
+const TITLES := [["서장", "재가 내리는 밤"], ["1장", "잿빛 숲"]]
 const TUTORIAL := {
 	"explore": ["돌아다니기", "가고 싶은 곳을 누르거나 키보드 ← → (A · D)로 걷습니다.\n\n사람이나 물건 가까이 가면 *대화 · 조사* 이름표가 나타납니다. 이름표를 누르거나 E · Space 로 말을 걸고 살펴봅니다.\n\n표시가 없는 사람과 물건도 많으니 구석구석 다가가 보세요. 무엇을 알아냈는지에 따라 *이야기가 달라집니다.*\n\n땅 위의 깜박이는 화살표는 다른 곳으로 가는 길입니다. *어떤 일은 다시 돌아올 수 없습니다.*"],
 	"choice": ["선택", "이 이야기의 선택은 되돌릴 수 없습니다. 누군가는 당신의 선택을 *기억*합니다.\n\n메뉴의 *여정의 기록*에서 동료들의 마음과 지금까지의 선택을 볼 수 있습니다."],
@@ -17,6 +18,7 @@ var on_title := true
 var loading := false
 var resume := {}          # 저장할 지점
 var _saved_at := -10000
+var _slot := RegEx.create_from_string("\\{(\\w+)\\}")
 
 @onready var world: World = %World
 @onready var ui: Ui = %UI
@@ -27,7 +29,7 @@ var _saved_at := -10000
 
 func _ready() -> void:
 	get_tree().auto_accept_quit = false
-	for f in ["ch0", "ch0_end"]:
+	for f in STORY:
 		story.load_file("res://story/%s.txt" % f)
 	for e in story.errors:
 		push_error("대본 오류 " + e)
@@ -148,9 +150,10 @@ func run_script(label: String, pos: Array = []) -> void:
 	ui.hide_dialog()
 	if why == "gameover":
 		to_title()
-	elif why != "prologue_end":
+	elif why != "to_be_continued":
 		await _visible()
 		if explore.active:
+			explore.refresh()
 			_hud(true)
 			autosave()
 
@@ -182,6 +185,8 @@ func _hud(on: bool) -> void:
 
 func _counter() -> void:
 	var s: String = State.v.get("_counter", "")
+	for m in _slot.search_all(s):   # {이름} → 지금 값
+		s = s.replace(m.get_string(), str(roundi(float(State.val(m.get_string(1))))))
 	ui.get_node("%CounterText").text = s
 	ui.get_node("%Counter").visible = s != "" and explore.active and not battle.active
 
@@ -226,7 +231,17 @@ func look_changed(id: String) -> void:
 		a.set_look(State.look[id])
 
 
-func chapter(n: int) -> void:
+func party_changed(added: Array) -> void:
+	explore.place_followers(false)
+	if State.pending_heroes(added):
+		var g := vm.gen
+		await _visible()
+		if g == vm.gen:
+			ui.hide_dialog()
+			await LevelUp.join(ui, State.pending_heroes(added))
+
+
+func chapter(n: int, lv0 := State.lv) -> void:
 	resume = {"kind": "start", "state": State.snapshot(), "pos": _here(), "at": ""}
 	autosave(true)
 	ui.hide_dialog()
@@ -234,7 +249,10 @@ func chapter(n: int) -> void:
 	if not black:
 		await ui.fade(true, 0.6)
 	black = true
+	var g := vm.gen
 	await ui.card(TITLES[n][0], TITLES[n][1], 3.4)
+	if g == vm.gen and State.lv > lv0:
+		await LevelUp.grow(ui, lv0)
 
 
 func checkpoint() -> void:
@@ -265,7 +283,7 @@ func cmd(n: Dictionary) -> void:
 			ui._sync()
 			explore.active = false
 			_hud(false)
-			if not black:
+			if not black and o.get("fade", "") != "no":
 				ui.hide_dialog()
 				await ui.fade(true, 0.5)
 				if g != vm.gen:
@@ -277,7 +295,7 @@ func cmd(n: Dictionary) -> void:
 			explore.enter(a[0], a[1].to_float(), int(a[2]))
 			_stage_sound()
 		"actor":
-			var c := world.spawn(a[0], o.get("look", State.look.get(a[0], a[0])), a[1].to_float(), int(a[2]), o.get("kind", "") == "mon")
+			var c := world.spawn(a[0], o.get("look", State.look.get(a[0], a[0])), a[1].to_float(), int(a[2]), o.get("kind", "char"))
 			c.z_index = 5
 			c.pose = "" if o.get("pose", "none") == "none" else o.pose
 			c.light_on = o.get("light", "") != "off"
@@ -304,15 +322,34 @@ func cmd(n: Dictionary) -> void:
 				c.pose = "" if a[1] == "none" else a[1]
 		"hide":
 			var c := world.find(a[0])
-			if c:
+			if c == null:
+				return
+			if o.get("fade", "") != "no":
 				c.fade = -1.5
 				await wait(0.65)
-				if g == vm.gen:
-					world.remove(c.id)
+			if g == vm.gen:
+				world.remove(c.id)
 		"music":
 			Audio.music(a[0])
 		"sfx":
 			Audio.sfx(a[0])
+		"fade":
+			ui.hide_dialog()
+			var sec := (a[1].to_float() if a.size() > 1 else 700.0) / 1000 / _rate()
+			black = false
+			await ui.fade(a[0] == "out", sec)
+			if g == vm.gen:
+				black = a[0] == "out"
+		"dark":
+			world.set_dark(world.stage.base_dark if a[0] == "reset" else a[0].to_float())
+		"vfx":
+			await _visible()
+			var c := world.find(a[1])
+			var at: Vector2 = c.position if c else world.last_at.get(a[1], Vector2(world.cam_x + 240, DB.GROUND))
+			if a[0] == "pillar":
+				world.fx.pillar(at.x)
+			elif a[0] == "ash":
+				world.fx.burst(at - Vector2(0, 26), Color("5a5660"), 30, 50, 20)
 		"shake":
 			world.shake(a[0].to_float(), a[1].to_float())
 		"wait":
@@ -327,10 +364,11 @@ func cmd(n: Dictionary) -> void:
 			_counter()
 		"tutorial":
 			await tutorial(a[0], TUTORIAL[a[0]])
-		"prologue_end":
-			await _ending()
-		"followers":
-			pass   # 서장에는 따라다니는 동료가 없음 (다음 장에서 쓰임)
+		"followers":   # 탐색할 때 뒤따르는 동료:  (없음) 모두 · off · mira,bran
+			State.v["_followers"] = a[0] if a else "on"
+			explore.place_followers(true)
+		"to_be_continued":
+			await _ending(n.args.get_slice(" / ", 0), n.args.get_slice(" / ", 1))
 		_:
 			push_warning("모르는 명령 @%s (%s)" % [n.name, n.at])
 
@@ -361,20 +399,22 @@ func view() -> Dictionary:
 	var list := []
 	for c: Character in world.actors.values():
 		if c.fade >= 0 and not c.id.begins_with("b:"):
-			list.append({"id": c.id, "look": c.look, "mon": c.mon, "x": c.position.x if is_nan(c.target) else c.target, "face": c.face, "pose": c.pose, "light": c.light_on, "z": c.z_index})
-	return {"stage": world.stage_id, "cam": world.cam_x, "actors": list, "music": Audio.music_path, "explore": explore.active}
+			list.append({"id": c.id, "look": c.look, "kind": c.kind, "x": c.position.x if is_nan(c.target) else c.target, "face": c.face, "pose": c.pose, "light": c.light_on, "z": c.z_index})
+	return {"stage": world.stage_id, "cam": world.cam_x, "actors": list, "music": Audio.music_path, "dark": world.stage.dark, "explore": explore.active}
 
 
 func set_view(v: Dictionary) -> void:
 	world.load_stage(v.stage, v.cam)
 	for c in v.actors:
-		var a := world.spawn(c.id, c.look, c.x, int(c.face), c.mon)
+		var a := world.spawn(c.id, c.look, c.x, int(c.face), c.get("kind", "char"))
 		a.pose = c.pose
 		a.light_on = c.light
 		a.z_index = int(c.z)
+	world.set_dark(v.get("dark", world.stage.base_dark))
 	explore.active = v.explore
 	if v.explore:
 		world.cam_follow = "ian"
+		explore.start_trail()
 	_stage_sound()
 	Audio.music(v.music)
 
@@ -483,16 +523,27 @@ func new_game() -> void:
 	])
 	if r == null:
 		return
+	var from = await ui.ask("어디부터", [], [
+		["서장부터", "start", "하솔 마을에서 이야기를 시작합니다."],
+		["1장부터", "ch1_start", "서장을 건너뛰고 잿빛 숲에서 시작합니다. 서장에서 고를 수 있던 선택과 물건은 없는 채로 이어집니다."],
+	])
+	if from == null:
+		return
 	State.settings.diff = r
-	begin()
+	begin(from)
 
 
+## label: 시작할 곳. "ch1_start" 면 서장을 지난 셈으로 치고 1장부터
 func begin(label := "start") -> void:
 	loading = true
 	await ui.fade(true, 0.7)
 	_cancel()
 	_reset_view()
 	State.reset()
+	if label == "ch1_start":
+		State.gain_xp(int(DB.d.xp_gain.tut1 + DB.d.xp_gain.tut2 + DB.d.xp_gain.duel_bran))
+		State.party = ["ian", "mira", "bran", "corwin"]
+		State.look.mira = "mira"
 	ui.log_lines.clear()
 	ui.title.hide()
 	on_title = false
@@ -522,15 +573,32 @@ func open_menu() -> void:
 func _relation(id: String) -> String:
 	var v: float = State.val(id)
 	if id == "mira":
-		return "이안에게 마음을 열었다. 두려움을 털어놓기 시작했다." if v >= 6 else "이안을 믿고 싶어 한다. 하지만 아직 조심스럽다." if v >= 4 else "이안이 자신을 짐짝처럼 여긴다고 느낀다." if v >= 2 else "이안에게 마음을 닫았다."
-	return "팔 년 전의 일을 묻어 두기로 한 듯하다." if v >= 5 else "이안을 지켜보고 있다. 아직 판단을 미뤘다." if v >= 3 else "이안을 탈영병으로만 본다."
+		return "이안을 온전히 믿는다. \"오빠\"라고 부르는 일이 잦아졌다." if v >= 8 else "이안에게 마음을 열었다. 두려움을 털어놓기 시작했다." if v >= 6 else "이안을 믿고 싶어 한다. 하지만 아직 조심스럽다." if v >= 4 else "이안이 자신을 짐짝처럼 여긴다고 느낀다." if v >= 2 else "이안에게 마음을 닫았다."
+	if id == "serin":
+		match State.v.serin_fate:
+			"dead":
+				return "잿빛 숲에서 이안의 손에 죽었다."
+			"released":
+				return "숲에서 풀려나 사라졌다. 어디선가 지켜보고 있을지도 모른다."
+		return "이안 일행을 동료라 부른다. 웃는 얼굴이 늘었다." if v >= 7 else "여전히 날이 서 있지만, 이안 일행과 함께 걷는다." if v >= 4 else "경계를 풀지 않는다. 언제든 칼을 뽑을 수 있다." if v >= 2 else "이안 일행을 원수로 여긴다."
+	return "이안을 다시 전우로 여긴다. 등을 맡길 수 있다." if v >= 8 else "팔 년 전의 일을 묻어 두기로 한 듯하다." if v >= 5 else "이안을 지켜보고 있다. 아직 판단을 미뤘다." if v >= 3 else "이안을 탈영병으로만 본다."
 
 
 func _journal_into(box: Control) -> void:
 	var line := func(s: String, col := DB.TEXT): box.add_child(ui.label(DB.wrap(s, 780, 20), 20, col))
 	line.call("동료들", DB.AMBER)
 	for id in DB.d.trust:
-		line.call("%s — %s" % [DB.d.trust[id], _relation(id)])
+		if id != "serin" or State.v.has("serin_fate"):   # 세린은 만난 뒤에
+			line.call("%s — %s" % [DB.d.trust[id], _relation(id)])
+	if State.chapter >= 1:
+		line.call("코윈 — " + ("숲에서 입은 상처가 깊다." if State.val("corwin_wounded") else "대장을 따르는 젊은 기사. 아직 살아 있다."))
+	line.call("\n기술 · 파티 레벨 %d" % State.lv, DB.AMBER)
+	for id in State.party:
+		line.call("%s — %s" % [DB.d.heroes[id].name, " · ".join(BattleCore.skills_of(id, State.chapter, State.picks).map(LevelUp.name_of) + BattleCore.picks_of(id, State.picks).filter(LevelUp.is_trait).map(LevelUp.name_of))])
+	if State.names:
+		line.call("\n기억한 이름", DB.AMBER)
+		for k in State.names:
+			line.call("%s (%s) — %s" % [DB.d.names[k].name, DB.d.names[k].where, DB.d.names[k].text])
 	line.call("\n지금까지의 선택", DB.AMBER)
 	for l in State.logs:
 		line.call("· " + l)
@@ -596,22 +664,23 @@ func settings() -> void:
 	State.write()
 
 
-# ───── 서장의 끝 ─────
-func _ending() -> void:
+# ───── 지금까지 옮긴 곳의 끝 ─────
+func _ending(head: String, sub: String) -> void:
 	ui.hide_dialog()
 	await wait(0.6)
 	await ui.fade(true, 1.2)
 	black = true
-	await ui.card("서장 끝", "잿빛 숲으로 가는 길은 다음 장에서 이어집니다", 4.0)
-	var box := ui.open("서장에서 걸어온 길", false)
+	await ui.card(head, sub, 4.0)
+	var box := ui.open("지금까지 걸어온 길", false)
 	_journal_into(box)
 	box.add_child(ui.label("\n플레이 시간 " + DB.fmt_time(State.playtime), 20, DB.DIM))
 	box.add_child(ui.button("타이틀로", func():
 		Audio.sfx("confirm")
 		ui.answered.emit(true)))
-	State.auto = null
+	# 이 자리를 남겨 두어, 다음 장이 더해지면 '이어하기'로 이어짐
+	resume = {"kind": "start", "state": State.snapshot(), "pos": _here(), "at": ""}
+	autosave(true)
 	resume = {}
-	State.write()
 	await ui.answered
 	ui.close()
 	to_title.call_deferred()
