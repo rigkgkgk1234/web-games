@@ -1,0 +1,362 @@
+[gd_scene load_steps=24 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/stage.gd" id="1_5elmw"]
+[ext_resource type="Texture2D" path="res://assets/bg/village/layer0.png" id="2_27v67"]
+[ext_resource type="Texture2D" path="res://assets/bg/village/layer1.png" id="3_x8qaq"]
+[ext_resource type="Texture2D" path="res://assets/bg/village/layer2.png" id="4_ijliy"]
+[ext_resource type="Texture2D" path="res://assets/bg/village/layer3.png" id="5_ko6w2"]
+[ext_resource type="Texture2D" path="res://assets/bg/village/tree1.png" id="6_x0j0s"]
+[ext_resource type="Texture2D" path="res://assets/bg/village/house1.png" id="7_ooqf4"]
+[ext_resource type="Script" path="res://scripts/world/lamp_light.gd" id="8_2jdy0"]
+[ext_resource type="Texture2D" path="res://assets/bg/village/laundry1.png" id="9_pmd3q"]
+[ext_resource type="Texture2D" path="res://assets/bg/village/fence1.png" id="10_3g3fw"]
+[ext_resource type="Texture2D" path="res://assets/bg/village/well1.png" id="11_yphhs"]
+[ext_resource type="Texture2D" path="res://assets/bg/village/house2.png" id="12_ig664"]
+[ext_resource type="Texture2D" path="res://assets/bg/village/barrel1.png" id="13_26vko"]
+[ext_resource type="Texture2D" path="res://assets/bg/village/crate1.png" id="14_uvt08"]
+[ext_resource type="Texture2D" path="res://assets/bg/village/pedestal1.png" id="15_sajj6"]
+[ext_resource type="Texture2D" path="res://assets/bg/village/table1.png" id="16_7dbhq"]
+[ext_resource type="Texture2D" path="res://assets/bg/village/house3.png" id="17_af7iv"]
+[ext_resource type="Texture2D" path="res://assets/bg/village/lamp1.png" id="18_yww3x"]
+[ext_resource type="Texture2D" path="res://assets/bg/village/tree2.png" id="19_aaeyd"]
+[ext_resource type="Texture2D" path="res://assets/bg/village/fence2.png" id="20_3rsvx"]
+[ext_resource type="Script" path="res://scripts/world/hotspot.gd" id="21_iylkv"]
+
+[sub_resource type="Gradient" id="Gradient_unyml"]
+offsets = PackedFloat32Array(0, 0.08, 0.92, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.85, 1, 1, 1, 0.85, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_7jgmt"]
+offsets = PackedFloat32Array(0, 0.7, 0.71, 1)
+colors = PackedColorArray(0.47843137, 0.4627451, 0.5019608, 1, 0.47843137, 0.4627451, 0.5019608, 1, 0.78431374, 0.76862746, 0.78431374, 1, 0.78431374, 0.76862746, 0.78431374, 1)
+
+[node name="village" type="Node2D"]
+script = ExtResource("1_5elmw")
+place = "하솔 — 마을"
+width = 900
+music = "res://assets/audio/music/night.ogg"
+ambience = "res://assets/audio/amb/wind.ogg"
+dark = 0.32
+
+[node name="Dark" type="CanvasModulate" parent="."]
+
+[node name="Layers" type="Node2D" parent="."]
+
+[node name="Layer0" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer0"]
+texture = ExtResource("2_27v67")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer1" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0.1, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer1"]
+texture = ExtResource("3_x8qaq")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer2" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0.35, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer2"]
+texture = ExtResource("4_ijliy")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer3" type="Parallax2D" parent="Layers"]
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer3"]
+texture = ExtResource("5_ko6w2")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Props" type="Node2D" parent="."]
+
+[node name="Tree1" type="Sprite2D" parent="Props"]
+position = Vector2(0, 120)
+texture = ExtResource("6_x0j0s")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="House1" type="Sprite2D" parent="Props"]
+position = Vector2(34, 111)
+texture = ExtResource("7_ooqf4")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Light1" type="PointLight2D" parent="Props/House1"]
+position = Vector2(38, 53.240005)
+energy = 0.35
+texture_scale = 0.40625
+script = ExtResource("8_2jdy0")
+radius = 26.0
+glow_color = Color(1, 0.72156864, 0.3764706, 1)
+flicker = 0.08
+
+[node name="Light2" type="PointLight2D" parent="Props/House1"]
+position = Vector2(80, 53.240005)
+energy = 0.35
+texture_scale = 0.40625
+script = ExtResource("8_2jdy0")
+radius = 26.0
+glow_color = Color(1, 0.72156864, 0.3764706, 1)
+flicker = 0.08
+
+[node name="Laundry1" type="Sprite2D" parent="Props"]
+position = Vector2(140, 120)
+texture = ExtResource("9_pmd3q")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Fence1" type="Sprite2D" parent="Props"]
+position = Vector2(148, 184)
+texture = ExtResource("10_3g3fw")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Well1" type="Sprite2D" parent="Props"]
+position = Vector2(233, 154)
+texture = ExtResource("11_yphhs")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="House2" type="Sprite2D" parent="Props"]
+position = Vector2(294, 99)
+texture = ExtResource("12_ig664")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Light1" type="PointLight2D" parent="Props/House2"]
+position = Vector2(42.666656, 59.479996)
+energy = 0.35
+texture_scale = 0.40625
+script = ExtResource("8_2jdy0")
+radius = 26.0
+glow_color = Color(1, 0.72156864, 0.3764706, 1)
+flicker = 0.08
+
+[node name="Light2" type="PointLight2D" parent="Props/House2"]
+position = Vector2(89.33334, 59.479996)
+energy = 0.35
+texture_scale = 0.40625
+script = ExtResource("8_2jdy0")
+radius = 26.0
+glow_color = Color(1, 0.72156864, 0.3764706, 1)
+flicker = 0.08
+
+[node name="Barrel1" type="Sprite2D" parent="Props"]
+position = Vector2(413, 185)
+texture = ExtResource("13_26vko")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Crate1" type="Sprite2D" parent="Props"]
+position = Vector2(429, 186)
+texture = ExtResource("14_uvt08")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Pedestal1" type="Sprite2D" parent="Props"]
+position = Vector2(504, 136)
+texture = ExtResource("15_sajj6")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Light1" type="PointLight2D" parent="Props/Pedestal1"]
+position = Vector2(16, 8)
+energy = 0.35
+texture_scale = 0.859375
+script = ExtResource("8_2jdy0")
+radius = 55.0
+glow_color = Color(0.8745098, 0.9098039, 1, 1)
+flicker = 0.4
+
+[node name="Table1" type="Sprite2D" parent="Props"]
+position = Vector2(564, 172)
+texture = ExtResource("16_7dbhq")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Light1" type="PointLight2D" parent="Props/Table1"]
+position = Vector2(42, 2)
+energy = 0.35
+texture_scale = 0.5625
+script = ExtResource("8_2jdy0")
+radius = 36.0
+glow_color = Color(1, 0.72156864, 0.3764706, 1)
+flicker = 0.15
+
+[node name="House3" type="Sprite2D" parent="Props"]
+position = Vector2(634, 90)
+texture = ExtResource("17_af7iv")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Light1" type="PointLight2D" parent="Props/House3"]
+position = Vector2(46, 64.16)
+energy = 0.35
+texture_scale = 0.40625
+script = ExtResource("8_2jdy0")
+radius = 26.0
+glow_color = Color(1, 0.72156864, 0.3764706, 1)
+flicker = 0.08
+
+[node name="Light2" type="PointLight2D" parent="Props/House3"]
+position = Vector2(96, 64.16)
+energy = 0.35
+texture_scale = 0.40625
+script = ExtResource("8_2jdy0")
+radius = 26.0
+glow_color = Color(1, 0.72156864, 0.3764706, 1)
+flicker = 0.08
+
+[node name="Lamp1" type="Sprite2D" parent="Props"]
+position = Vector2(775, 151)
+texture = ExtResource("18_yww3x")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Light1" type="PointLight2D" parent="Props/Lamp1"]
+position = Vector2(5, 5)
+energy = 0.35
+texture_scale = 0.9375
+script = ExtResource("8_2jdy0")
+
+[node name="Tree2" type="Sprite2D" parent="Props"]
+position = Vector2(792, 110)
+texture = ExtResource("19_aaeyd")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Fence2" type="Sprite2D" parent="Props"]
+position = Vector2(834, 184)
+texture = ExtResource("20_3rsvx")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Hotspots" type="Node2D" parent="."]
+
+[node name="v_exit_dock" type="Node2D" parent="Hotspots"]
+position = Vector2(14, 200)
+script = ExtResource("21_iylkv")
+kind = 2
+label = "선착장"
+run = "v_exit_dock"
+
+[node name="v_eda" type="Node2D" parent="Hotspots"]
+position = Vector2(88, 200)
+script = ExtResource("21_iylkv")
+kind = 0
+label = "에다"
+run = "v_eda"
+look = "eda"
+face = 1
+
+[node name="v_laundry" type="Node2D" parent="Hotspots"]
+position = Vector2(150, 200)
+script = ExtResource("21_iylkv")
+label = "빨랫줄"
+run = "v_laundry"
+height = 40.0
+
+[node name="v_woman" type="Node2D" parent="Hotspots"]
+position = Vector2(196, 200)
+script = ExtResource("21_iylkv")
+kind = 0
+label = "빨래하는 아낙"
+run = "v_woman"
+look = "villager_f"
+
+[node name="v_tobi" type="Node2D" parent="Hotspots"]
+position = Vector2(268, 200)
+script = ExtResource("21_iylkv")
+kind = 0
+label = "토비"
+run = "v_tobi"
+look = "tobi"
+
+[node name="v_holt" type="Node2D" parent="Hotspots"]
+position = Vector2(362, 200)
+script = ExtResource("21_iylkv")
+kind = 0
+label = "대장장이 홀트"
+run = "v_holt"
+look = "smith"
+face = 1
+
+[node name="v_crate" type="Node2D" parent="Hotspots"]
+position = Vector2(430, 200)
+script = ExtResource("21_iylkv")
+label = "기사단의 짐"
+run = "v_crate"
+height = 26.0
+
+[node name="v_corwin" type="Node2D" parent="Hotspots"]
+position = Vector2(470, 200)
+script = ExtResource("21_iylkv")
+kind = 0
+label = "젊은 기사"
+run = "v_corwin"
+look = "corwin"
+face = 1
+
+[node name="v_lamp" type="Node2D" parent="Hotspots"]
+position = Vector2(520, 200)
+script = ExtResource("21_iylkv")
+label = "마을의 등불"
+run = "v_lamp"
+height = 60.0
+
+[node name="v_box" type="Node2D" parent="Hotspots"]
+position = Vector2(590, 200)
+script = ExtResource("21_iylkv")
+label = "제비뽑기 상자"
+run = "v_box"
+height = 34.0
+
+[node name="v_godwin" type="Node2D" parent="Hotspots"]
+position = Vector2(700, 200)
+script = ExtResource("21_iylkv")
+kind = 0
+label = "촌장 고드윈"
+run = "v_godwin"
+look = "godwin"
+
+[node name="v_bran" type="Node2D" parent="Hotspots"]
+position = Vector2(800, 200)
+script = ExtResource("21_iylkv")
+kind = 0
+label = "브란"
+run = "v_bran"
+look = "bran"
+
+[node name="v_fence" type="Node2D" parent="Hotspots"]
+position = Vector2(860, 200)
+script = ExtResource("21_iylkv")
+label = "호숫가 울타리"
+run = "v_fence"
+height = 28.0
+
+[node name="Front" type="Node2D" parent="."]
+z_index = 50
+
+[node name="Ash" type="CPUParticles2D" parent="."]
+z_index = 60
+position = Vector2(450, 135)
+amount = 159
+lifetime = 14.0
+preprocess = 14.0
+emission_shape = 3
+emission_rect_extents = Vector2(470, 145)
+direction = Vector2(-0.1, 1)
+spread = 12.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 8.0
+initial_velocity_max = 18.0
+scale_amount_min = 0.9
+scale_amount_max = 1.7
+color_ramp = SubResource("Gradient_unyml")
+color_initial_ramp = SubResource("Gradient_7jgmt")

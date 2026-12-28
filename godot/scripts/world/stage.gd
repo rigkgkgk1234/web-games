@@ -1,0 +1,47 @@
+@tool
+class_name Stage
+extends Node2D
+## 무대 하나. 배경(Layers) · 소품(Props) · 조사할 곳(Hotspots) · 앞을 가리는 것(Front)을 편집 화면에서 옮기고 바꿀 수 있습니다.
+
+@export var place := ""
+@export var width := 480:
+	set(x):
+		width = x
+		queue_redraw()
+@export_file("*.ogg") var music := ""
+@export_file("*.ogg") var ambience := ""
+## 어두운 정도 (0 밝음 ~ 1 깜깜). 등불이 이 어둠을 걷어 냅니다.
+@export_range(0, 1) var dark := 0.0:
+	set(x):
+		dark = x
+		_shade()
+
+
+func _ready() -> void:
+	_shade()
+
+
+func _shade() -> void:
+	if not is_inside_tree():
+		return
+	var m := get_node_or_null("Dark") as CanvasModulate
+	if m:
+		m.color = Color(1 - dark, 1 - dark, 1 - dark * 0.96)
+	for l in find_children("*", "PointLight2D", true, false):
+		if l is LampLight:
+			l.set_dark(dark)
+
+
+func hotspots() -> Array[Hotspot]:
+	var out: Array[Hotspot] = []
+	var n := get_node_or_null("Hotspots")
+	if n:
+		out.assign(n.get_children())
+	return out
+
+
+# 편집 화면에서 땅의 높이와 무대 폭을 보여 주는 안내선
+func _draw() -> void:
+	if Engine.is_editor_hint():
+		draw_rect(Rect2(0, 0, width, 270), Color(1, 0.7, 0.3, 0.5), false, 1)
+		draw_line(Vector2(0, 200), Vector2(width, 200), Color(1, 0.7, 0.3, 0.3), 1)

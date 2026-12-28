@@ -1,0 +1,591 @@
+{
+ "heroes": {
+  "ian": {
+   "name": "이안",
+   "hp": [
+    64,
+    13
+   ],
+   "atk": [
+    11,
+    2.3
+   ],
+   "def": [
+    3,
+    1.1
+   ],
+   "spd": 10,
+   "row": 2
+  },
+  "mira": {
+   "name": "미라",
+   "hp": [
+    48,
+    9.5
+   ],
+   "atk": [
+    8,
+    1.7
+   ],
+   "def": [
+    2,
+    0.8
+   ],
+   "spd": 11,
+   "row": 4
+  }
+ },
+ "base_skills": {
+  "ian": [
+   [
+    0,
+    "ian_strike"
+   ],
+   [
+    0,
+    "ian_guard"
+   ]
+  ],
+  "mira": [
+   [
+    0,
+    "mira_lamp"
+   ],
+   [
+    0,
+    "mira_heal"
+   ],
+   [
+    2,
+    "mira_requiem"
+   ]
+  ]
+ },
+ "skills": {
+  "ian_strike": {
+   "name": "찌르기",
+   "tgt": "enemy",
+   "pow": 1,
+   "gain": 1,
+   "anim": "thrust",
+   "desc": "갈고리창으로 찌른다."
+  },
+  "ian_guard": {
+   "name": "수호",
+   "tgt": "ally",
+   "protect": true,
+   "gain": 1,
+   "anim": "guard",
+   "desc": "다음 차례까지 동료 하나에게 오는 공격을 대신 받으며, 자신은 방어 태세를 취한다."
+  },
+  "ian_sweep": {
+   "name": "휩쓸기",
+   "tgt": "allEnemies",
+   "pow": 0.62,
+   "cost": 3,
+   "anim": "sweep",
+   "desc": "창을 크게 휘둘러 모든 적을 벤다."
+  },
+  "ian_hook": {
+   "name": "걸어 당기기",
+   "tgt": "enemy",
+   "pow": 0.7,
+   "cost": 1,
+   "delay": 50,
+   "anim": "thrust",
+   "desc": "갈고리로 걸어 넘어뜨려 적의 차례를 크게 늦춘다."
+  },
+  "mira_lamp": {
+   "name": "등불 휘두르기",
+   "tgt": "enemy",
+   "pow": 0.8,
+   "vsShade": 2.1,
+   "gain": 1,
+   "anim": "lamp",
+   "desc": "등불로 후려친다. 재로 된 적은 빛이 닿은 자리의 재가 흩뿌려져 훨씬 아프다."
+  },
+  "mira_heal": {
+   "name": "따스한 빛",
+   "tgt": "ally",
+   "heal": 0.22,
+   "healAtk": 1,
+   "cleanse": 2,
+   "cost": 2,
+   "anim": "cast",
+   "desc": "동료 하나의 상처를 감싸고 재 2를 털어낸다."
+  },
+  "guard": {
+   "name": "방어",
+   "tgt": "self",
+   "guard": true,
+   "gain": 1,
+   "anim": "guard",
+   "desc": "다음 차례까지 받는 피해를 절반으로 줄이고 빛을 1 모은다."
+  }
+ },
+ "acts": {
+  "claw": {
+   "name": "할퀴기",
+   "kind": "atk",
+   "pow": 1,
+   "ash": 1
+  },
+  "grasp": {
+   "name": "움켜쥐기",
+   "kind": "atk",
+   "pow": 0.8,
+   "ash": 2
+  },
+  "shieldbash": {
+   "name": "방패 밀치기",
+   "kind": "atk",
+   "pow": 0.9,
+   "delay": 30
+  },
+  "slash": {
+   "name": "베기",
+   "kind": "atk",
+   "pow": 1
+  },
+  "shieldup": {
+   "name": "방패 들기",
+   "kind": "def"
+  },
+  "judgment": {
+   "name": "심판",
+   "kind": "heavy",
+   "pow": 1.8,
+   "stun": 1
+  }
+ },
+ "enemies": {
+  "shade0": {
+   "name": "재그림자",
+   "art": "shade",
+   "hp": 22,
+   "atk": 6,
+   "def": 0,
+   "spd": 9,
+   "shade": true,
+   "ai": [
+    "claw",
+    "claw",
+    "grasp"
+   ]
+  },
+  "bran_duel": {
+   "name": "브란",
+   "look": "bran",
+   "hp": 120,
+   "atk": 9,
+   "def": 3,
+   "spd": 8,
+   "boss": true,
+   "pattern": [
+    "shieldbash",
+    "slash",
+    "shieldup",
+    "judgment"
+   ]
+  }
+ },
+ "encounters": {
+  "tut1": {
+   "scene": "dock",
+   "cam": 160,
+   "enemies": [
+    "shade0",
+    "shade0"
+   ],
+   "party": [
+    "ian"
+   ],
+   "music": "battle",
+   "tutorial": "basic",
+   "light": 2
+  },
+  "tut2": {
+   "scene": "dock",
+   "cam": 160,
+   "enemies": [
+    "shade0",
+    "shade0",
+    "shade0"
+   ],
+   "party": [
+    "ian",
+    "mira"
+   ],
+   "music": "battle",
+   "tutorial": "mira",
+   "events": [
+    {
+     "at": "start",
+     "say": [
+      [
+       "미라/진지",
+       "오빠, 뒤로 물러나 있어! …아니, 같이 싸워!"
+      ]
+     ]
+    }
+   ]
+  },
+  "duel_bran": {
+   "scene": "dock",
+   "cam": 160,
+   "enemies": [
+    "bran_duel"
+   ],
+   "party": [
+    "ian"
+   ],
+   "music": "boss",
+   "losable": true,
+   "endAt": {
+    "id": "bran_duel",
+    "hp": 0.4
+   },
+   "events": [
+    {
+     "at": "start",
+     "say": [
+      [
+       "브란/진지",
+       "칼을 뽑았으면 끝까지 해라, 이안."
+      ]
+     ]
+    },
+    {
+     "at": "hp",
+     "id": "bran_duel",
+     "below": 0.6,
+     "say": [
+      [
+       "브란",
+       "…팔 년 동안 녹이 슬지는 않았군."
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "xp_gain": {
+  "tut1": 40,
+  "tut2": 40,
+  "duel_bran": 40
+ },
+ "xp_at": [
+  0,
+  0,
+  100,
+  220,
+  380,
+  580,
+  820,
+  1100,
+  1420,
+  1780
+ ],
+ "lv_floor": [
+  1,
+  2,
+  4,
+  6,
+  7,
+  8
+ ],
+ "tree": {
+  "ian": [
+   [
+    2,
+    "ian_sweep",
+    "ian_hook"
+   ]
+  ]
+ },
+ "branch": {
+  "ian": [
+   "창술",
+   "수호"
+  ]
+ },
+ "items": {
+  "herb": {
+   "name": "약초",
+   "desc": "아군 하나의 체력을 40% 회복하고 재 1을 털어냅니다.",
+   "use": "ally"
+  },
+  "tonic": {
+   "name": "강장제",
+   "desc": "아군 모두의 체력을 25% 회복합니다.",
+   "use": "party"
+  },
+  "oil": {
+   "name": "등유",
+   "desc": "빛을 3 채웁니다.",
+   "use": "self"
+  },
+  "charm": {
+   "name": "토비의 부적",
+   "desc": "나무를 깎아 만든 서툰 등불 모양의 부적. \"미라 누나 무사히 돌아오게 해 주세요.\" — 지니고 있으면 재가 한 칸 더 늦게 쌓입니다.",
+   "key": true
+  },
+  "token": {
+   "name": "고드윈의 기사 휘장",
+   "desc": "촌장이 젊은 시절 받은 등불 기사단의 휘장. 녹이 슬었지만 문장은 또렷하다.",
+   "key": true
+  }
+ },
+ "trust": {
+  "mira": "미라",
+  "bran": "브란"
+ },
+ "speakers": {
+  "이안": "ian",
+  "미라": "mira",
+  "브란": "bran",
+  "코윈": "corwin",
+  "에다": "eda",
+  "고드윈": "godwin",
+  "토비": "tobi",
+  "홀트": "smith",
+  "마을 사람": "villager_m",
+  "아낙": "villager_f"
+ },
+ "expr": {
+  "기본": "neutral",
+  "웃음": "smile",
+  "미소": "soft",
+  "슬픔": "sad",
+  "분노": "angry",
+  "놀람": "surprised",
+  "아픔": "hurt",
+  "진지": "serious",
+  "울음": "cry",
+  "냉소": "smirk",
+  "당황": "flustered",
+  "생각": "neutral"
+ },
+ "expr_order": [
+  "neutral",
+  "soft",
+  "smile",
+  "sad",
+  "angry",
+  "surprised",
+  "hurt",
+  "serious",
+  "cry",
+  "smirk",
+  "flustered"
+ ],
+ "voices": {
+  "ian": {
+   "gap": 0.072
+  },
+  "mira": {
+   "gap": 0.07
+  },
+  "bran": {
+   "gap": 0.095
+  },
+  "corwin": {
+   "gap": 0.064
+  },
+  "eda": {
+   "gap": 0.08
+  },
+  "tobi": {
+   "gap": 0.055
+  },
+  "godwin": {
+   "gap": 0.1
+  },
+  "smith": {
+   "gap": 0.09
+  },
+  "villager_f": {
+   "gap": 0.064
+  },
+  "villager_m": {
+   "gap": 0.072
+  }
+ },
+ "chars": {
+  "ian": {
+   "light": {},
+   "top": 40,
+   "theme": "#5f7a96",
+   "ash": 2
+  },
+  "mira0": {
+   "light": {
+    "idle0": [
+     0,
+     -7
+    ],
+    "idle1": [
+     0,
+     -6
+    ],
+    "walk0": [
+     -5,
+     -8
+    ],
+    "walk1": [
+     -1,
+     -8
+    ],
+    "walk2": [
+     2,
+     -8
+    ],
+    "walk3": [
+     -1,
+     -8
+    ],
+    "atk0": [
+     -7,
+     -8
+    ],
+    "atk1": [
+     9,
+     -15
+    ],
+    "cast": [
+     3,
+     -24
+    ],
+    "hurt": [
+     -11,
+     -11
+    ],
+    "guard": [
+     6,
+     -14
+    ],
+    "kneel": [
+     2,
+     -3
+    ]
+   },
+   "top": 38,
+   "theme": "#e8b860",
+   "ash": 2
+  },
+  "mira": {
+   "light": {
+    "idle0": [
+     0,
+     -7
+    ],
+    "idle1": [
+     0,
+     -6
+    ],
+    "walk0": [
+     -5,
+     -8
+    ],
+    "walk1": [
+     -1,
+     -8
+    ],
+    "walk2": [
+     2,
+     -8
+    ],
+    "walk3": [
+     -1,
+     -8
+    ],
+    "atk0": [
+     -7,
+     -8
+    ],
+    "atk1": [
+     9,
+     -15
+    ],
+    "cast": [
+     3,
+     -24
+    ],
+    "hurt": [
+     -11,
+     -11
+    ],
+    "guard": [
+     6,
+     -14
+    ],
+    "kneel": [
+     2,
+     -3
+    ]
+   },
+   "top": 38,
+   "theme": "#e8b860",
+   "ash": 0
+  },
+  "bran": {
+   "light": {},
+   "top": 40,
+   "theme": "#4a6aa8",
+   "ash": 0
+  },
+  "corwin": {
+   "light": {},
+   "top": 39,
+   "theme": "#7aa0e0",
+   "ash": 0
+  },
+  "eda": {
+   "light": {},
+   "top": 39,
+   "theme": "#b07a60",
+   "ash": 0
+  },
+  "tobi": {
+   "light": {},
+   "top": 31,
+   "theme": "#a0b070",
+   "ash": 0
+  },
+  "godwin": {
+   "light": {},
+   "top": 35,
+   "theme": "#8a7a60",
+   "ash": 0
+  },
+  "smith": {
+   "light": {},
+   "top": 40,
+   "theme": "#a06040",
+   "ash": 0
+  },
+  "villager_f": {
+   "light": {},
+   "top": 39,
+   "theme": "#8a7a60",
+   "ash": 0
+  },
+  "villager_m": {
+   "light": {},
+   "top": 40,
+   "theme": "#8a7a60",
+   "ash": 0
+  }
+ },
+ "shade": {
+  "w": 36,
+  "h": 50,
+  "ax": 18,
+  "foot": 46,
+  "eye": [
+   22,
+   12
+  ],
+  "top": 39
+ }
+}

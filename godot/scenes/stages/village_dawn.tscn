@@ -1,0 +1,199 @@
+[gd_scene load_steps=23 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/stage.gd" id="1_7sv1v"]
+[ext_resource type="Texture2D" path="res://assets/bg/village_dawn/layer0.png" id="2_d6j61"]
+[ext_resource type="Texture2D" path="res://assets/bg/village_dawn/layer1.png" id="3_u3l00"]
+[ext_resource type="Texture2D" path="res://assets/bg/village_dawn/layer2.png" id="4_764sx"]
+[ext_resource type="Texture2D" path="res://assets/bg/village_dawn/layer3.png" id="5_pwxuk"]
+[ext_resource type="Texture2D" path="res://assets/bg/village_dawn/tree1.png" id="6_7sqi6"]
+[ext_resource type="Texture2D" path="res://assets/bg/village_dawn/house1.png" id="7_odg2m"]
+[ext_resource type="Texture2D" path="res://assets/bg/village_dawn/laundry1.png" id="8_b685h"]
+[ext_resource type="Texture2D" path="res://assets/bg/village_dawn/fence1.png" id="9_55ohl"]
+[ext_resource type="Texture2D" path="res://assets/bg/village_dawn/well1.png" id="10_ook7i"]
+[ext_resource type="Texture2D" path="res://assets/bg/village_dawn/house2.png" id="11_vgpn6"]
+[ext_resource type="Texture2D" path="res://assets/bg/village_dawn/barrel1.png" id="12_ct3mu"]
+[ext_resource type="Texture2D" path="res://assets/bg/village_dawn/crate1.png" id="13_13ss5"]
+[ext_resource type="Texture2D" path="res://assets/bg/village_dawn/pedestal1.png" id="14_rajpn"]
+[ext_resource type="Script" path="res://scripts/world/lamp_light.gd" id="15_q8mac"]
+[ext_resource type="Texture2D" path="res://assets/bg/village_dawn/table1.png" id="16_qi8t4"]
+[ext_resource type="Texture2D" path="res://assets/bg/village_dawn/house3.png" id="17_7yxhi"]
+[ext_resource type="Texture2D" path="res://assets/bg/village_dawn/lamp1.png" id="18_7aonu"]
+[ext_resource type="Texture2D" path="res://assets/bg/village_dawn/tree2.png" id="19_g7kil"]
+[ext_resource type="Texture2D" path="res://assets/bg/village_dawn/fence2.png" id="20_dcd3b"]
+
+[sub_resource type="Gradient" id="Gradient_5k0p6"]
+offsets = PackedFloat32Array(0, 0.08, 0.92, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.85, 1, 1, 1, 0.85, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_2x4pa"]
+offsets = PackedFloat32Array(0, 0.7, 0.71, 1)
+colors = PackedColorArray(0.47843137, 0.4627451, 0.5019608, 1, 0.47843137, 0.4627451, 0.5019608, 1, 0.78431374, 0.76862746, 0.78431374, 1, 0.78431374, 0.76862746, 0.78431374, 1)
+
+[node name="village_dawn" type="Node2D"]
+script = ExtResource("1_7sv1v")
+place = "하솔 — 새벽"
+width = 900
+music = "res://assets/audio/music/sad.ogg"
+ambience = "res://assets/audio/amb/wind.ogg"
+
+[node name="Dark" type="CanvasModulate" parent="."]
+
+[node name="Layers" type="Node2D" parent="."]
+
+[node name="Layer0" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer0"]
+texture = ExtResource("2_d6j61")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer1" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0.1, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer1"]
+texture = ExtResource("3_u3l00")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer2" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0.35, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer2"]
+texture = ExtResource("4_764sx")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer3" type="Parallax2D" parent="Layers"]
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer3"]
+texture = ExtResource("5_pwxuk")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Props" type="Node2D" parent="."]
+
+[node name="Tree1" type="Sprite2D" parent="Props"]
+position = Vector2(0, 120)
+texture = ExtResource("6_7sqi6")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="House1" type="Sprite2D" parent="Props"]
+position = Vector2(34, 111)
+texture = ExtResource("7_odg2m")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Laundry1" type="Sprite2D" parent="Props"]
+position = Vector2(140, 120)
+texture = ExtResource("8_b685h")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Fence1" type="Sprite2D" parent="Props"]
+position = Vector2(148, 184)
+texture = ExtResource("9_55ohl")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Well1" type="Sprite2D" parent="Props"]
+position = Vector2(233, 154)
+texture = ExtResource("10_ook7i")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="House2" type="Sprite2D" parent="Props"]
+position = Vector2(294, 99)
+texture = ExtResource("11_vgpn6")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Barrel1" type="Sprite2D" parent="Props"]
+position = Vector2(413, 185)
+texture = ExtResource("12_ct3mu")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Crate1" type="Sprite2D" parent="Props"]
+position = Vector2(429, 186)
+texture = ExtResource("13_13ss5")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Pedestal1" type="Sprite2D" parent="Props"]
+position = Vector2(504, 136)
+texture = ExtResource("14_rajpn")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Light1" type="PointLight2D" parent="Props/Pedestal1"]
+position = Vector2(16, 8)
+energy = 0.35
+texture_scale = 0.859375
+script = ExtResource("15_q8mac")
+radius = 55.0
+glow_color = Color(0.8745098, 0.9098039, 1, 1)
+flicker = 0.4
+
+[node name="Table1" type="Sprite2D" parent="Props"]
+position = Vector2(564, 172)
+texture = ExtResource("16_qi8t4")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Light1" type="PointLight2D" parent="Props/Table1"]
+position = Vector2(42, 2)
+energy = 0.35
+texture_scale = 0.5625
+script = ExtResource("15_q8mac")
+radius = 36.0
+glow_color = Color(1, 0.72156864, 0.3764706, 1)
+flicker = 0.15
+
+[node name="House3" type="Sprite2D" parent="Props"]
+position = Vector2(634, 90)
+texture = ExtResource("17_7yxhi")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Lamp1" type="Sprite2D" parent="Props"]
+position = Vector2(775, 151)
+texture = ExtResource("18_7aonu")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Tree2" type="Sprite2D" parent="Props"]
+position = Vector2(792, 110)
+texture = ExtResource("19_g7kil")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Fence2" type="Sprite2D" parent="Props"]
+position = Vector2(834, 184)
+texture = ExtResource("20_dcd3b")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Hotspots" type="Node2D" parent="."]
+
+[node name="Front" type="Node2D" parent="."]
+z_index = 50
+
+[node name="Ash" type="CPUParticles2D" parent="."]
+z_index = 60
+position = Vector2(450, 135)
+amount = 159
+lifetime = 14.0
+preprocess = 14.0
+emission_shape = 3
+emission_rect_extents = Vector2(470, 145)
+direction = Vector2(-0.1, 1)
+spread = 12.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 8.0
+initial_velocity_max = 18.0
+scale_amount_min = 0.9
+scale_amount_max = 1.7
+color_ramp = SubResource("Gradient_5k0p6")
+color_initial_ramp = SubResource("Gradient_2x4pa")

@@ -1,0 +1,629 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scripts/game.gd" id="game"]
+[ext_resource type="Script" path="res://scripts/world/world.gd" id="world"]
+[ext_resource type="Script" path="res://scripts/world/fx.gd" id="fx"]
+[ext_resource type="Script" path="res://scripts/ui/marks.gd" id="marks"]
+[ext_resource type="Script" path="res://scripts/explore.gd" id="explore"]
+[ext_resource type="Script" path="res://scripts/battle_view.gd" id="battle"]
+[ext_resource type="Script" path="res://scripts/ui/ui.gd" id="ui"]
+[ext_resource type="Script" path="res://scripts/ui/minimap.gd" id="minimap"]
+[ext_resource type="Script" path="res://scripts/ui/battle_hud.gd" id="hud"]
+[ext_resource type="Theme" path="res://scenes/theme.tres" id="theme"]
+[ext_resource type="FontFile" path="res://assets/fonts/Galmuri11.woff" id="font"]
+[ext_resource type="FontFile" path="res://assets/fonts/Galmuri11-Bold.woff" id="bold"]
+[ext_resource type="FontFile" path="res://assets/fonts/Galmuri9.woff" id="small"]
+
+[sub_resource type="StyleBoxFlat" id="face"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.055, 0.047, 0.086, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.416, 0.337, 0.251, 1)
+anti_aliasing = false
+
+[node name="Main" type="Control"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("game")
+
+[node name="View" type="SubViewportContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture_filter = 1
+stretch = true
+stretch_shrink = 2
+
+[node name="Viewport" type="SubViewport" parent="View"]
+handle_input_locally = false
+gui_disable_input = true
+snap_2d_transforms_to_pixel = true
+canvas_item_default_texture_filter = 0
+size = Vector2i(480, 270)
+render_target_update_mode = 4
+
+[node name="World" type="Node2D" parent="View/Viewport"]
+unique_name_in_owner = true
+process_mode = 1
+script = ExtResource("world")
+
+[node name="StageRoot" type="Node2D" parent="View/Viewport/World"]
+
+[node name="Actors" type="Node2D" parent="View/Viewport/World"]
+
+[node name="Fx" type="Node2D" parent="View/Viewport/World"]
+z_index = 55
+script = ExtResource("fx")
+
+[node name="Camera" type="Camera2D" parent="View/Viewport/World"]
+anchor_mode = 0
+
+[node name="Marks" type="Control" parent="."]
+unique_name_in_owner = true
+process_mode = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("marks")
+
+[node name="Explore" type="Node" parent="."]
+process_mode = 1
+script = ExtResource("explore")
+
+[node name="BattleView" type="Node" parent="."]
+process_mode = 1
+script = ExtResource("battle")
+
+[node name="UI" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("ui")
+
+[node name="Flash" type="ColorRect" parent="UI"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(1, 1, 1, 0)
+
+[node name="Hud" type="Control" parent="UI"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Place" type="Label" parent="UI/Hud"]
+unique_name_in_owner = true
+offset_left = 10.0
+offset_top = 6.0
+offset_right = 300.0
+offset_bottom = 34.0
+theme_type_variation = &"SmallLabel"
+theme_override_colors/font_color = Color(0.878, 0.753, 0.502, 1)
+
+[node name="Map" type="PanelContainer" parent="UI/Hud"]
+offset_left = 722.0
+offset_top = 6.0
+offset_right = 906.0
+offset_bottom = 50.0
+mouse_filter = 2
+
+[node name="Dots" type="Control" parent="UI/Hud/Map"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("minimap")
+
+[node name="MenuButton" type="Button" parent="UI/Hud"]
+unique_name_in_owner = true
+offset_left = 906.0
+offset_top = 6.0
+offset_right = 952.0
+offset_bottom = 50.0
+focus_mode = 0
+theme_type_variation = &"SlimButton"
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 24
+text = "≡"
+
+[node name="Counter" type="PanelContainer" parent="UI"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 8.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"SlimPanel"
+
+[node name="CounterText" type="Label" parent="UI/Counter"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+theme_override_colors/font_color = Color(0.941, 0.722, 0.376, 1)
+
+[node name="Tag" type="Button" parent="UI"]
+unique_name_in_owner = true
+offset_left = 400.0
+offset_top = 200.0
+offset_right = 500.0
+offset_bottom = 236.0
+focus_mode = 0
+theme_type_variation = &"SlimButton"
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 24
+
+[node name="Pads" type="Control" parent="UI"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="PadLeft" type="Button" parent="UI/Pads"]
+unique_name_in_owner = true
+offset_left = 16.0
+offset_top = 436.0
+offset_right = 96.0
+offset_bottom = 516.0
+focus_mode = 0
+modulate = Color(1, 1, 1, 0.7)
+text = "◀"
+
+[node name="PadRight" type="Button" parent="UI/Pads"]
+unique_name_in_owner = true
+offset_left = 108.0
+offset_top = 436.0
+offset_right = 188.0
+offset_bottom = 516.0
+focus_mode = 0
+modulate = Color(1, 1, 1, 0.7)
+text = "▶"
+
+[node name="PadAct" type="Button" parent="UI/Pads"]
+unique_name_in_owner = true
+offset_left = 850.0
+offset_top = 430.0
+offset_right = 940.0
+offset_bottom = 520.0
+focus_mode = 0
+modulate = Color(1, 1, 1, 0.7)
+text = "조사"
+
+[node name="Battle" type="Control" parent="UI"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Light" type="Control" parent="UI/Battle"]
+unique_name_in_owner = true
+offset_left = 8.0
+offset_top = 6.0
+offset_right = 184.0
+offset_bottom = 38.0
+mouse_filter = 2
+script = ExtResource("hud")
+kind = "light"
+
+[node name="BattleAuto" type="Button" parent="UI/Battle"]
+unique_name_in_owner = true
+offset_left = 8.0
+offset_top = 42.0
+offset_right = 76.0
+offset_bottom = 76.0
+focus_mode = 0
+theme_type_variation = &"SlimButton"
+text = "자동"
+
+[node name="BattleMenu" type="Button" parent="UI/Battle"]
+unique_name_in_owner = true
+offset_left = 906.0
+offset_top = 6.0
+offset_right = 952.0
+offset_bottom = 50.0
+focus_mode = 0
+theme_type_variation = &"SlimButton"
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 24
+text = "≡"
+
+[node name="Timeline" type="Control" parent="UI/Battle"]
+unique_name_in_owner = true
+offset_left = 300.0
+offset_top = 6.0
+offset_right = 664.0
+offset_bottom = 58.0
+mouse_filter = 2
+script = ExtResource("hud")
+kind = "timeline"
+
+[node name="BattleMsg" type="PanelContainer" parent="UI/Battle"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 66.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"SlimPanel"
+
+[node name="BattleMsgText" type="Label" parent="UI/Battle/BattleMsg"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+
+[node name="Commands" type="VBoxContainer" parent="UI/Battle"]
+unique_name_in_owner = true
+offset_left = 8.0
+offset_top = 92.0
+offset_right = 416.0
+offset_bottom = 92.0
+theme_override_constants/separation = 4
+
+[node name="Party" type="Control" parent="UI/Battle"]
+unique_name_in_owner = true
+offset_left = 6.0
+offset_top = 486.0
+offset_right = 556.0
+offset_bottom = 534.0
+script = ExtResource("hud")
+kind = "party"
+
+[node name="Dialog" type="Control" parent="UI"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Portrait" type="PanelContainer" parent="UI/Dialog"]
+unique_name_in_owner = true
+offset_left = 16.0
+offset_top = 398.0
+offset_right = 148.0
+offset_bottom = 530.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("face")
+
+[node name="Face" type="TextureRect" parent="UI/Dialog/Portrait"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+stretch_mode = 0
+
+[node name="Box" type="Panel" parent="UI/Dialog"]
+unique_name_in_owner = true
+offset_left = 152.0
+offset_top = 420.0
+offset_right = 942.0
+offset_bottom = 530.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("face")
+
+[node name="Text" type="RichTextLabel" parent="UI/Dialog/Box"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 14.0
+offset_right = -10.0
+mouse_filter = 2
+bbcode_enabled = true
+scroll_active = false
+autowrap_mode = 0
+shortcut_keys_enabled = false
+
+[node name="Next" type="Label" parent="UI/Dialog/Box"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -32.0
+offset_top = -32.0
+offset_right = -8.0
+offset_bottom = -4.0
+theme_override_colors/font_color = Color(0.941, 0.722, 0.376, 1)
+text = "▼"
+
+[node name="Name" type="PanelContainer" parent="UI/Dialog"]
+unique_name_in_owner = true
+offset_left = 166.0
+offset_top = 390.0
+offset_right = 216.0
+offset_bottom = 422.0
+mouse_filter = 2
+theme_type_variation = &"SlimPanel"
+
+[node name="NameText" type="Label" parent="UI/Dialog/Name"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.941, 0.722, 0.376, 1)
+theme_override_fonts/font = ExtResource("bold")
+
+[node name="Auto" type="Button" parent="UI/Dialog"]
+unique_name_in_owner = true
+offset_left = 704.0
+offset_top = 390.0
+offset_right = 766.0
+offset_bottom = 422.0
+focus_mode = 0
+theme_type_variation = &"SlimButton"
+text = "자동"
+
+[node name="Skip" type="Button" parent="UI/Dialog"]
+unique_name_in_owner = true
+offset_left = 770.0
+offset_top = 390.0
+offset_right = 832.0
+offset_bottom = 422.0
+focus_mode = 0
+theme_type_variation = &"SlimButton"
+text = "빨리"
+
+[node name="Log" type="Button" parent="UI/Dialog"]
+unique_name_in_owner = true
+offset_left = 836.0
+offset_top = 390.0
+offset_right = 898.0
+offset_bottom = 422.0
+focus_mode = 0
+theme_type_variation = &"SlimButton"
+text = "기록"
+
+[node name="DialogMenu" type="Button" parent="UI/Dialog"]
+unique_name_in_owner = true
+offset_left = 902.0
+offset_top = 390.0
+offset_right = 942.0
+offset_bottom = 422.0
+focus_mode = 0
+theme_type_variation = &"SlimButton"
+text = "≡"
+
+[node name="Choices" type="VBoxContainer" parent="UI"]
+unique_name_in_owner = true
+offset_left = 147.0
+offset_top = 40.0
+offset_right = 813.0
+offset_bottom = 382.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 2
+
+[node name="Prompt" type="Label" parent="UI/Choices"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.878, 0.753, 0.502, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.07, 1)
+theme_override_constants/outline_size = 8
+horizontal_alignment = 1
+
+[node name="List" type="VBoxContainer" parent="UI/Choices"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="TimerBar" type="ProgressBar" parent="UI/Choices"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+mouse_filter = 2
+step = 0.1
+show_percentage = false
+
+[node name="Title" type="Control" parent="UI"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="UI/Title"]
+offset_left = 56.0
+offset_top = 78.0
+offset_right = 520.0
+offset_bottom = 170.0
+theme_override_colors/font_color = Color(0.941, 0.722, 0.376, 1)
+theme_override_colors/font_shadow_color = Color(0.23, 0.13, 0.06, 1)
+theme_override_constants/shadow_offset_y = 6
+theme_override_font_sizes/font_size = 72
+text = "재의 이름"
+
+[node name="Sub" type="Label" parent="UI/Title"]
+offset_left = 58.0
+offset_top = 178.0
+offset_right = 520.0
+offset_bottom = 210.0
+theme_override_colors/font_color = Color(0.604, 0.573, 0.627, 1)
+text = "등불 시종을 왕도로 데려가는 이야기"
+
+[node name="TitleMenu" type="VBoxContainer" parent="UI/Title"]
+unique_name_in_owner = true
+offset_left = 58.0
+offset_top = 238.0
+offset_right = 408.0
+offset_bottom = 500.0
+theme_override_constants/separation = 8
+
+[node name="Fade" type="ColorRect" parent="UI"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.024, 0.02, 0.035, 1)
+
+[node name="Card" type="VBoxContainer" parent="UI"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -60.0
+offset_bottom = 60.0
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="CardTitle" type="Label" parent="UI/Card"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.941, 0.722, 0.376, 1)
+theme_override_font_sizes/font_size = 48
+horizontal_alignment = 1
+
+[node name="CardSub" type="Label" parent="UI/Card"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="Toasts" type="VBoxContainer" parent="UI"]
+unique_name_in_owner = true
+offset_left = 8.0
+offset_top = 40.0
+offset_right = 420.0
+offset_bottom = 340.0
+mouse_filter = 2
+
+[node name="Modal" type="ColorRect" parent="UI"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.02, 0.016, 0.03, 0.72)
+
+[node name="Center" type="CenterContainer" parent="UI/Modal"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Window" type="PanelContainer" parent="UI/Modal/Center"]
+layout_mode = 2
+theme_type_variation = &"FramePanel"
+
+[node name="V" type="VBoxContainer" parent="UI/Modal/Center/Window"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Head" type="HBoxContainer" parent="UI/Modal/Center/Window/V"]
+layout_mode = 2
+
+[node name="ModalTitle" type="Label" parent="UI/Modal/Center/Window/V/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.941, 0.722, 0.376, 1)
+theme_override_fonts/font = ExtResource("bold")
+
+[node name="Close" type="Button" parent="UI/Modal/Center/Window/V/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"SlimButton"
+text = "닫기  ✕"
+
+[node name="ModalScroll" type="ScrollContainer" parent="UI/Modal/Center/Window/V"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(828, 100)
+layout_mode = 2
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="ModalBody" type="VBoxContainer" parent="UI/Modal/Center/Window/V/ModalScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Note" type="ColorRect" parent="UI"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.02, 0.016, 0.03, 0.72)
+
+[node name="Center" type="CenterContainer" parent="UI/Note"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Paper" type="PanelContainer" parent="UI/Note/Center"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"FramePanel"
+
+[node name="V" type="VBoxContainer" parent="UI/Note/Center/Paper"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="NoteTitle" type="Label" parent="UI/Note/Center/Paper/V"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.941, 0.722, 0.376, 1)
+theme_override_fonts/font = ExtResource("bold")
+
+[node name="NoteText" type="RichTextLabel" parent="UI/Note/Center/Paper/V"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(600, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_fonts/normal_font = ExtResource("small")
+theme_override_font_sizes/normal_font_size = 20
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+
+[node name="Hint" type="Label" parent="UI/Note/Center/Paper/V"]
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+theme_override_colors/font_color = Color(0.604, 0.573, 0.627, 1)
+text = "아무 곳이나 누르면 닫힘"
+horizontal_alignment = 2

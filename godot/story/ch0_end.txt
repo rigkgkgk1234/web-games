@@ -1,0 +1,3 @@
+// 서장의 끝. 다음 장을 옮기면 이 파일을 지우고 ch1.txt 의 ch1_start 로 이어집니다.
+== ch1_start
+@prologue_end

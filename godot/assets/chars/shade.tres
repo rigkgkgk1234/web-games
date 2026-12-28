@@ -1,0 +1,39 @@
+[gd_resource type="SpriteFrames" load_steps=6 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/chars/shade.png" id="1_5qbaw"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dk80f"]
+atlas = ExtResource("1_5qbaw")
+region = Rect2(0, 0, 36, 50)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l22e4"]
+atlas = ExtResource("1_5qbaw")
+region = Rect2(36, 0, 36, 50)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p7w4h"]
+atlas = ExtResource("1_5qbaw")
+region = Rect2(72, 0, 36, 50)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6qpd4"]
+atlas = ExtResource("1_5qbaw")
+region = Rect2(108, 0, 36, 50)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dk80f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l22e4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p7w4h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6qpd4")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}]
