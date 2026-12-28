@@ -20,7 +20,7 @@ var playtime := 0.0
 
 var settings := DEFAULTS.duplicate()
 var read := {}       # 이미 본 대사
-var seen := {}       # 이미 본 안내
+var seen := {}       # 이미 본 안내, 이겨 본 전투 연습 ("won_전투")
 var auto = null      # 이어하기 지점
 
 
@@ -33,6 +33,12 @@ func _ready() -> void:
 			read = j.get("read", {})
 			seen = j.get("seen", {})
 			auto = j.get("auto")
+			# 예전 저장에는 이긴 기록이 없으므로, 그 전투 뒤에 나오는 것을 보았는지로 앎
+			var past: bool = seen.has("timed") or read.keys().any(func(k): return k.begins_with("ch1"))
+			if past or seen.has("mira"):
+				seen.won_tut1 = 1
+			if past:
+				seen.won_tut2 = 1
 
 
 func write() -> void:

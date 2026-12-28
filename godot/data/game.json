@@ -2501,10 +2501,17 @@
   "에다": "eda",
   "고드윈": "godwin",
   "토비": "tobi",
+  "페트로": "petro",
+  "일사": "ilsa",
+  "핀": "fin",
   "솔": "sol",
+  "하멜": "hamel",
   "홀트": "smith",
+  "마르타": "physician",
+  "도르크": "merc",
   "마을 사람": "villager_m",
   "아낙": "villager_f",
+  "경비병": "guard",
   "반란군": "rebel"
  },
  "expr": {
@@ -2573,6 +2580,27 @@
   },
   "rebel": {
    "gap": 0.07
+  },
+  "petro": {
+   "gap": 0.072
+  },
+  "ilsa": {
+   "gap": 0.085
+  },
+  "fin": {
+   "gap": 0.055
+  },
+  "hamel": {
+   "gap": 0.1
+  },
+  "guard": {
+   "gap": 0.075
+  },
+  "merc": {
+   "gap": 0.09
+  },
+  "physician": {
+   "gap": 0.064
   }
  },
  "chars": {
@@ -2762,6 +2790,48 @@
    "light": {},
    "top": 38,
    "theme": "#7c7c84",
+   "ash": 0
+  },
+  "petro": {
+   "light": {},
+   "top": 38,
+   "theme": "#8a5aa0",
+   "ash": 0
+  },
+  "ilsa": {
+   "light": {},
+   "top": 38,
+   "theme": "#9a9ab8",
+   "ash": 0
+  },
+  "fin": {
+   "light": {},
+   "top": 31,
+   "theme": "#8a7a60",
+   "ash": 0
+  },
+  "hamel": {
+   "light": {},
+   "top": 37,
+   "theme": "#a8b8d8",
+   "ash": 0
+  },
+  "guard": {
+   "light": {},
+   "top": 41,
+   "theme": "#a06040",
+   "ash": 0
+  },
+  "merc": {
+   "light": {},
+   "top": 40,
+   "theme": "#a04030",
+   "ash": 0
+  },
+  "physician": {
+   "light": {},
+   "top": 39,
+   "theme": "#7a9ab0",
    "ash": 0
   }
  },

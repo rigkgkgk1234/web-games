@@ -1,0 +1,95 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/stage.gd" id="1_qtj8e"]
+[ext_resource type="Texture2D" path="res://assets/bg/chapel/layer0.png" id="2_nok8r"]
+[ext_resource type="Texture2D" path="res://assets/bg/chapel/window1.png" id="3_02chd"]
+[ext_resource type="Script" path="res://scripts/world/lamp_light.gd" id="4_2ag40"]
+[ext_resource type="Texture2D" path="res://assets/bg/chapel/candle1.png" id="5_qobwv"]
+[ext_resource type="Texture2D" path="res://assets/bg/chapel/candle2.png" id="6_qq40k"]
+[ext_resource type="Texture2D" path="res://assets/bg/chapel/pillar1.png" id="7_7kcia"]
+[ext_resource type="Texture2D" path="res://assets/bg/chapel/pillar2.png" id="8_yuntj"]
+[ext_resource type="Texture2D" path="res://assets/bg/chapel/table1.png" id="9_jgviv"]
+
+[node name="chapel" type="Node2D"]
+script = ExtResource("1_qtj8e")
+place = "소금 나루 — 예배당"
+music = "res://assets/audio/music/calm.ogg"
+dark = 0.35
+
+[node name="Dark" type="CanvasModulate" parent="."]
+
+[node name="Layers" type="Node2D" parent="."]
+
+[node name="Layer0" type="Parallax2D" parent="Layers"]
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer0"]
+texture = ExtResource("2_nok8r")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Props" type="Node2D" parent="."]
+
+[node name="Window1" type="Sprite2D" parent="Props"]
+position = Vector2(217, 27)
+texture = ExtResource("3_02chd")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Light1" type="PointLight2D" parent="Props/Window1"]
+position = Vector2(23, 48)
+texture_scale = 1.09375
+script = ExtResource("4_2ag40")
+radius = 70.0
+glow_color = Color(0.78431374, 0.627451, 0.8784314, 1)
+flicker = 0.02
+
+[node name="Candle1" type="Sprite2D" parent="Props"]
+position = Vector2(149, 162)
+texture = ExtResource("5_qobwv")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Light1" type="PointLight2D" parent="Props/Candle1"]
+position = Vector2(1, 0)
+texture_scale = 0.5625
+script = ExtResource("4_2ag40")
+radius = 36.0
+glow_color = Color(1, 0.72156864, 0.3764706, 1)
+flicker = 0.15
+
+[node name="Candle2" type="Sprite2D" parent="Props"]
+position = Vector2(329, 162)
+texture = ExtResource("6_qq40k")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Light1" type="PointLight2D" parent="Props/Candle2"]
+position = Vector2(1, 0)
+texture_scale = 0.5625
+script = ExtResource("4_2ag40")
+radius = 36.0
+glow_color = Color(1, 0.72156864, 0.3764706, 1)
+flicker = 0.15
+
+[node name="Pillar1" type="Sprite2D" parent="Props"]
+position = Vector2(69, 0)
+texture = ExtResource("7_7kcia")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Pillar2" type="Sprite2D" parent="Props"]
+position = Vector2(389, 0)
+texture = ExtResource("8_yuntj")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Table1" type="Sprite2D" parent="Props"]
+position = Vector2(214, 182)
+texture = ExtResource("9_jgviv")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Hotspots" type="Node2D" parent="."]
+
+[node name="Front" type="Node2D" parent="."]
+z_index = 50

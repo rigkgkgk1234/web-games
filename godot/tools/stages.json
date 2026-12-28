@@ -1897,6 +1897,1376 @@
     }
    ],
    "cond": []
+  },
+  "riverroad": {
+   "def": {
+    "id": "riverroad",
+    "name": "강변 길",
+    "width": 800,
+    "theme": "village",
+    "time": "dusk",
+    "weather": "ash",
+    "dark": 0.1,
+    "music": "calm",
+    "amb": "wind",
+    "road": true,
+    "props": [
+     {
+      "t": "tree",
+      "kind": "oak",
+      "x": 80,
+      "h": 60
+     },
+     {
+      "t": "sign",
+      "x": 300
+     },
+     {
+      "t": "rocks",
+      "x": 420
+     },
+     {
+      "t": "tree",
+      "kind": "oak",
+      "x": 560,
+      "h": 70,
+      "leaf": "#3a3a2e"
+     },
+     {
+      "t": "fence",
+      "x": 640,
+      "w": 80
+     }
+    ]
+   },
+   "moon": false,
+   "dyn": [],
+   "lights": [],
+   "layers": [
+    {
+     "f": 0,
+     "w": 480,
+     "h": 270,
+     "url": "assets/bg/riverroad/layer0.png"
+    },
+    {
+     "f": 0.1,
+     "w": 512,
+     "h": 270,
+     "url": "assets/bg/riverroad/layer1.png"
+    },
+    {
+     "f": 0.35,
+     "w": 592,
+     "h": 270,
+     "url": "assets/bg/riverroad/layer2.png"
+    },
+    {
+     "f": 1,
+     "w": 800,
+     "h": 270,
+     "url": "assets/bg/riverroad/layer3.png"
+    }
+   ],
+   "props": [
+    {
+     "t": "tree",
+     "front": false,
+     "lights": [],
+     "x": 55,
+     "y": 136,
+     "w": 52,
+     "h": 67,
+     "url": "assets/bg/riverroad/tree1.png",
+     "name": "tree1"
+    },
+    {
+     "t": "sign",
+     "front": false,
+     "lights": [],
+     "x": 288,
+     "y": 172,
+     "w": 24,
+     "h": 28,
+     "url": "assets/bg/riverroad/sign1.png",
+     "name": "sign1"
+    },
+    {
+     "t": "rocks",
+     "front": false,
+     "lights": [],
+     "x": 415,
+     "y": 191,
+     "w": 24,
+     "h": 13,
+     "url": "assets/bg/riverroad/rocks1.png",
+     "name": "rocks1"
+    },
+    {
+     "t": "tree",
+     "front": false,
+     "lights": [],
+     "x": 527,
+     "y": 128,
+     "w": 61,
+     "h": 75,
+     "url": "assets/bg/riverroad/tree2.png",
+     "name": "tree2"
+    },
+    {
+     "t": "fence",
+     "front": false,
+     "lights": [],
+     "x": 638,
+     "y": 184,
+     "w": 82,
+     "h": 16,
+     "url": "assets/bg/riverroad/fence1.png",
+     "name": "fence1"
+    }
+   ],
+   "cond": []
+  },
+  "saltford": {
+   "def": {
+    "id": "saltford",
+    "name": "소금 나루",
+    "width": 1100,
+    "theme": "town",
+    "time": "night",
+    "weather": "ash",
+    "dark": 0.4,
+    "music": "tension",
+    "amb": "wind",
+    "props": [
+     {
+      "t": "wallgate",
+      "x": 0,
+      "w": 90,
+      "h": 110,
+      "col": "#5a5660"
+     },
+     {
+      "t": "house",
+      "x": 110,
+      "w": 100,
+      "h": 70,
+      "door": true,
+      "stone": true,
+      "wall": "#5a5458",
+      "roof": "#2e3440",
+      "lit": true,
+      "flat": false
+     },
+     {
+      "t": "banner",
+      "x": 160,
+      "y": 60,
+      "h": 40,
+      "col": "#3a3a5a"
+     },
+     {
+      "t": "house",
+      "x": 250,
+      "w": 90,
+      "h": 58,
+      "door": true,
+      "lit": true,
+      "wall": "#4e4440"
+     },
+     {
+      "t": "beacon",
+      "x": 420,
+      "h": 96,
+      "dim": true,
+      "id": "beacon"
+     },
+     {
+      "t": "barricade",
+      "x": 470,
+      "w": 50
+     },
+     {
+      "t": "house",
+      "x": 560,
+      "w": 120,
+      "h": 62,
+      "door": true,
+      "wall": "#4a3e36",
+      "roof": "#3a2e2a",
+      "lit": false,
+      "win": 3
+     },
+     {
+      "t": "crate",
+      "x": 700
+     },
+     {
+      "t": "crate",
+      "x": 714,
+      "s": 10
+     },
+     {
+      "t": "barrel",
+      "x": 730
+     },
+     {
+      "t": "house",
+      "x": 780,
+      "w": 140,
+      "h": 84,
+      "door": true,
+      "stone": true,
+      "chimney": true,
+      "wall": "#6a6064",
+      "roof": "#4a2a34",
+      "lit": true,
+      "win": 3
+     },
+     {
+      "t": "lamp",
+      "x": 950,
+      "h": 44
+     },
+     {
+      "t": "fence",
+      "x": 980,
+      "w": 100
+     }
+    ],
+    "objects": [
+     {
+      "id": "s_chapel",
+      "kind": "spot",
+      "x": 160,
+      "h": 40,
+      "run": "s_chapel",
+      "label": "예배당 (사제 일사)",
+      "verb": "들어가기",
+      "must": true
+     },
+     {
+      "id": "s_gate",
+      "kind": "spot",
+      "x": 70,
+      "h": 50,
+      "run": "s_gate",
+      "label": "성문 게시판"
+     },
+     {
+      "id": "s_clinic",
+      "kind": "spot",
+      "x": 295,
+      "h": 40,
+      "run": "s_clinic",
+      "label": "의원 (코윈)",
+      "verb": "들어가기"
+     },
+     {
+      "id": "s_fin",
+      "kind": "npc",
+      "look": "fin",
+      "x": 360,
+      "face": 1,
+      "run": "s_fin",
+      "label": "고아 소년"
+     },
+     {
+      "id": "s_beacon",
+      "kind": "spot",
+      "x": 420,
+      "h": 110,
+      "run": "s_beacon",
+      "label": "꺼져 가는 등불"
+     },
+     {
+      "id": "s_serin",
+      "kind": "npc",
+      "look": "serin",
+      "x": 520,
+      "face": -1,
+      "run": "s_serin",
+      "label": "세린",
+      "when": "!serin_joined && (serin_fate=='prisoner' || serin_fate=='released')"
+     },
+     {
+      "id": "s_warehouse",
+      "kind": "spot",
+      "x": 620,
+      "h": 40,
+      "run": "s_warehouse",
+      "label": "잠긴 창고",
+      "verb": "조사",
+      "must": true
+     },
+     {
+      "id": "s_crates",
+      "kind": "spot",
+      "x": 716,
+      "h": 26,
+      "run": "s_crates",
+      "label": "빈 상자 더미"
+     },
+     {
+      "id": "s_manor",
+      "kind": "spot",
+      "x": 850,
+      "h": 40,
+      "run": "s_manor",
+      "label": "행정관 저택"
+     },
+     {
+      "id": "s_lamppost",
+      "kind": "spot",
+      "x": 950,
+      "h": 50,
+      "run": "s_lamppost",
+      "label": "저택 앞 가로등"
+     },
+     {
+      "id": "s_pier",
+      "kind": "exit",
+      "x": 1086,
+      "label": "부두",
+      "run": "s_pier",
+      "dir": 1
+     },
+     {
+      "id": "s_mira",
+      "kind": "npc",
+      "look": "mira",
+      "x": 450,
+      "face": -1,
+      "run": "s_mira",
+      "label": "미라"
+     },
+     {
+      "id": "s_bran",
+      "kind": "npc",
+      "look": "bran",
+      "x": 390,
+      "face": 1,
+      "run": "s_bran",
+      "label": "브란"
+     }
+    ]
+   },
+   "moon": true,
+   "dyn": [],
+   "lights": [],
+   "layers": [
+    {
+     "f": 0,
+     "w": 480,
+     "h": 270,
+     "url": "assets/bg/saltford/layer0.png"
+    },
+    {
+     "f": 0.12,
+     "w": 555,
+     "h": 270,
+     "url": "assets/bg/saltford/layer1.png"
+    },
+    {
+     "f": 0.4,
+     "w": 728,
+     "h": 270,
+     "url": "assets/bg/saltford/layer2.png"
+    },
+    {
+     "f": 1,
+     "w": 1100,
+     "h": 270,
+     "url": "assets/bg/saltford/layer3.png"
+    }
+   ],
+   "props": [
+    {
+     "t": "wallgate",
+     "front": false,
+     "lights": [],
+     "x": 0,
+     "y": 82,
+     "w": 101,
+     "h": 119,
+     "url": "assets/bg/saltford/wallgate1.png",
+     "name": "wallgate1"
+    },
+    {
+     "t": "house",
+     "front": false,
+     "lights": [
+      {
+       "x": 143.33333333333334,
+       "y": 155.6,
+       "r": 26,
+       "col": "#ffb860",
+       "fl": 0.08
+      },
+      {
+       "x": 186.66666666666669,
+       "y": 155.6,
+       "r": 26,
+       "col": "#ffb860",
+       "fl": 0.08
+      }
+     ],
+     "x": 104,
+     "y": 98,
+     "w": 113,
+     "h": 102,
+     "url": "assets/bg/saltford/house1.png",
+     "name": "house1"
+    },
+    {
+     "t": "banner",
+     "front": false,
+     "lights": [],
+     "x": 148,
+     "y": 58,
+     "w": 24,
+     "h": 42,
+     "url": "assets/bg/saltford/banner1.png",
+     "name": "banner1"
+    },
+    {
+     "t": "house",
+     "front": false,
+     "lights": [
+      {
+       "x": 280,
+       "y": 164.24,
+       "r": 26,
+       "col": "#ffb860",
+       "fl": 0.08
+      },
+      {
+       "x": 320,
+       "y": 164.24,
+       "r": 26,
+       "col": "#ffb860",
+       "fl": 0.08
+      }
+     ],
+     "x": 244,
+     "y": 113,
+     "w": 102,
+     "h": 87,
+     "url": "assets/bg/saltford/house2.png",
+     "name": "house2"
+    },
+    {
+     "t": "beacon",
+     "front": false,
+     "lights": [
+      {
+       "x": 420,
+       "y": 92,
+       "r": 70,
+       "col": "#dfe8ff",
+       "fl": 0.35,
+       "id": "beacon"
+      }
+     ],
+     "x": 411,
+     "y": 78,
+     "w": 18,
+     "h": 122,
+     "url": "assets/bg/saltford/beacon1.png",
+     "name": "beacon1"
+    },
+    {
+     "t": "barricade",
+     "front": false,
+     "lights": [],
+     "x": 466,
+     "y": 170,
+     "w": 59,
+     "h": 33,
+     "url": "assets/bg/saltford/barricade1.png",
+     "name": "barricade1"
+    },
+    {
+     "t": "house",
+     "front": false,
+     "lights": [],
+     "x": 554,
+     "y": 100,
+     "w": 132,
+     "h": 100,
+     "url": "assets/bg/saltford/house3.png",
+     "name": "house3"
+    },
+    {
+     "t": "crate",
+     "front": false,
+     "lights": [],
+     "x": 693,
+     "y": 186,
+     "w": 14,
+     "h": 14,
+     "url": "assets/bg/saltford/crate1.png",
+     "name": "crate1"
+    },
+    {
+     "t": "crate",
+     "front": false,
+     "lights": [],
+     "x": 709,
+     "y": 190,
+     "w": 10,
+     "h": 10,
+     "url": "assets/bg/saltford/crate2.png",
+     "name": "crate2"
+    },
+    {
+     "t": "barrel",
+     "front": false,
+     "lights": [],
+     "x": 723,
+     "y": 185,
+     "w": 14,
+     "h": 15,
+     "url": "assets/bg/saltford/barrel1.png",
+     "name": "barrel1"
+    },
+    {
+     "t": "house",
+     "front": false,
+     "lights": [
+      {
+       "x": 815,
+       "y": 145.52,
+       "r": 26,
+       "col": "#ffb860",
+       "fl": 0.08
+      },
+      {
+       "x": 860,
+       "y": 145.52,
+       "r": 26,
+       "col": "#ffb860",
+       "fl": 0.08
+      },
+      {
+       "x": 885,
+       "y": 145.52,
+       "r": 26,
+       "col": "#ffb860",
+       "fl": 0.08
+      }
+     ],
+     "x": 774,
+     "y": 71,
+     "w": 152,
+     "h": 129,
+     "url": "assets/bg/saltford/house4.png",
+     "name": "house4"
+    },
+    {
+     "t": "lamp",
+     "front": false,
+     "lights": [
+      {
+       "x": 950,
+       "y": 152,
+       "r": 60,
+       "col": "#ffc060",
+       "fl": 0.12
+      }
+     ],
+     "x": 945,
+     "y": 147,
+     "w": 11,
+     "h": 53,
+     "url": "assets/bg/saltford/lamp1.png",
+     "name": "lamp1"
+    },
+    {
+     "t": "fence",
+     "front": false,
+     "lights": [],
+     "x": 978,
+     "y": 184,
+     "w": 102,
+     "h": 16,
+     "url": "assets/bg/saltford/fence1.png",
+     "name": "fence1"
+    }
+   ],
+   "cond": []
+  },
+  "chapel": {
+   "def": {
+    "id": "chapel",
+    "name": "소금 나루 — 예배당",
+    "width": 480,
+    "theme": "interior",
+    "time": "night",
+    "wallKind": "stone",
+    "wall": "#3a3844",
+    "floor": "#2a2630",
+    "dark": 0.35,
+    "music": "calm",
+    "grass": false,
+    "props": [
+     {
+      "t": "window",
+      "x": 220,
+      "y": 40,
+      "w": 40,
+      "h": 70,
+      "kind": "stained",
+      "arched": true
+     },
+     {
+      "t": "candle",
+      "x": 150,
+      "y": 170
+     },
+     {
+      "t": "candle",
+      "x": 330,
+      "y": 170
+     },
+     {
+      "t": "pillar",
+      "x": 80,
+      "h": 200,
+      "col": "#4a4656"
+     },
+     {
+      "t": "pillar",
+      "x": 400,
+      "h": 200,
+      "col": "#4a4656"
+     },
+     {
+      "t": "table",
+      "x": 240
+     }
+    ]
+   },
+   "moon": true,
+   "dyn": [],
+   "lights": [],
+   "layers": [
+    {
+     "f": 1,
+     "w": 480,
+     "h": 270,
+     "url": "assets/bg/chapel/layer0.png"
+    }
+   ],
+   "props": [
+    {
+     "t": "window",
+     "front": false,
+     "lights": [
+      {
+       "x": 240,
+       "y": 75,
+       "r": 70,
+       "col": "#c8a0e0",
+       "fl": 0.02
+      }
+     ],
+     "x": 217,
+     "y": 27,
+     "w": 46,
+     "h": 86,
+     "url": "assets/bg/chapel/window1.png",
+     "name": "window1"
+    },
+    {
+     "t": "candle",
+     "front": false,
+     "lights": [
+      {
+       "x": 150,
+       "y": 162,
+       "r": 36,
+       "col": "#ffb860",
+       "fl": 0.15
+      }
+     ],
+     "x": 149,
+     "y": 162,
+     "w": 3,
+     "h": 8,
+     "url": "assets/bg/chapel/candle1.png",
+     "name": "candle1"
+    },
+    {
+     "t": "candle",
+     "front": false,
+     "lights": [
+      {
+       "x": 330,
+       "y": 162,
+       "r": 36,
+       "col": "#ffb860",
+       "fl": 0.15
+      }
+     ],
+     "x": 329,
+     "y": 162,
+     "w": 3,
+     "h": 8,
+     "url": "assets/bg/chapel/candle2.png",
+     "name": "candle2"
+    },
+    {
+     "t": "pillar",
+     "front": false,
+     "lights": [],
+     "x": 69,
+     "y": 0,
+     "w": 22,
+     "h": 200,
+     "url": "assets/bg/chapel/pillar1.png",
+     "name": "pillar1"
+    },
+    {
+     "t": "pillar",
+     "front": false,
+     "lights": [],
+     "x": 389,
+     "y": 0,
+     "w": 22,
+     "h": 200,
+     "url": "assets/bg/chapel/pillar2.png",
+     "name": "pillar2"
+    },
+    {
+     "t": "table",
+     "front": false,
+     "lights": [],
+     "x": 214,
+     "y": 182,
+     "w": 52,
+     "h": 18,
+     "url": "assets/bg/chapel/table1.png",
+     "name": "table1"
+    }
+   ],
+   "cond": []
+  },
+  "clinic": {
+   "def": {
+    "id": "clinic",
+    "name": "소금 나루 — 의원",
+    "width": 480,
+    "theme": "interior",
+    "time": "night",
+    "wall": "#4a3a30",
+    "floor": "#2a2018",
+    "dark": 0.3,
+    "music": "calm",
+    "grass": false,
+    "props": [
+     {
+      "t": "window",
+      "x": 80,
+      "y": 60,
+      "w": 28,
+      "h": 36
+     },
+     {
+      "t": "bookshelf",
+      "x": 320,
+      "w": 60,
+      "h": 80
+     },
+     {
+      "t": "table",
+      "x": 200,
+      "candle": true
+     },
+     {
+      "t": "fireplace",
+      "x": 420
+     }
+    ]
+   },
+   "moon": true,
+   "dyn": [
+    {
+     "type": "fire",
+     "x": 420,
+     "y": 196,
+     "small": true
+    }
+   ],
+   "lights": [],
+   "layers": [
+    {
+     "f": 1,
+     "w": 480,
+     "h": 270,
+     "url": "assets/bg/clinic/layer0.png"
+    }
+   ],
+   "props": [
+    {
+     "t": "window",
+     "front": false,
+     "lights": [],
+     "x": 77,
+     "y": 57,
+     "w": 34,
+     "h": 42,
+     "url": "assets/bg/clinic/window1.png",
+     "name": "window1"
+    },
+    {
+     "t": "bookshelf",
+     "front": false,
+     "lights": [],
+     "x": 320,
+     "y": 120,
+     "w": 60,
+     "h": 80,
+     "url": "assets/bg/clinic/bookshelf1.png",
+     "name": "bookshelf1"
+    },
+    {
+     "t": "table",
+     "front": false,
+     "lights": [
+      {
+       "x": 216,
+       "y": 174,
+       "r": 36,
+       "col": "#ffb860",
+       "fl": 0.15
+      }
+     ],
+     "x": 174,
+     "y": 174,
+     "w": 52,
+     "h": 26,
+     "url": "assets/bg/clinic/table1.png",
+     "name": "table1"
+    },
+    {
+     "t": "fireplace",
+     "front": false,
+     "lights": [
+      {
+       "x": 420,
+       "y": 188,
+       "r": 120,
+       "col": "#ff9040",
+       "fl": 0.18,
+       "id": "fire"
+      }
+     ],
+     "x": 392,
+     "y": 150,
+     "w": 57,
+     "h": 50,
+     "url": "assets/bg/clinic/fireplace1.png",
+     "name": "fireplace1"
+    }
+   ],
+   "cond": []
+  },
+  "warehouse": {
+   "def": {
+    "id": "warehouse",
+    "name": "소금 나루 — 창고",
+    "width": 480,
+    "theme": "interior",
+    "time": "night",
+    "wall": "#3a2e26",
+    "floor": "#221a14",
+    "dark": 0.6,
+    "music": "tension",
+    "grass": false,
+    "props": [
+     {
+      "t": "crate",
+      "x": 80,
+      "s": 20
+     },
+     {
+      "t": "crate",
+      "x": 100,
+      "s": 14
+     },
+     {
+      "t": "barrel",
+      "x": 140
+     },
+     {
+      "t": "barrel",
+      "x": 156
+     },
+     {
+      "t": "desk",
+      "x": 260
+     },
+     {
+      "t": "crate",
+      "x": 360,
+      "s": 22
+     },
+     {
+      "t": "crate",
+      "x": 390,
+      "s": 16
+     },
+     {
+      "t": "barrel",
+      "x": 430
+     }
+    ]
+   },
+   "moon": true,
+   "dyn": [],
+   "lights": [],
+   "layers": [
+    {
+     "f": 1,
+     "w": 480,
+     "h": 270,
+     "url": "assets/bg/warehouse/layer0.png"
+    }
+   ],
+   "props": [
+    {
+     "t": "crate",
+     "front": false,
+     "lights": [],
+     "x": 70,
+     "y": 180,
+     "w": 20,
+     "h": 20,
+     "url": "assets/bg/warehouse/crate1.png",
+     "name": "crate1"
+    },
+    {
+     "t": "crate",
+     "front": false,
+     "lights": [],
+     "x": 93,
+     "y": 186,
+     "w": 14,
+     "h": 14,
+     "url": "assets/bg/warehouse/crate2.png",
+     "name": "crate2"
+    },
+    {
+     "t": "barrel",
+     "front": false,
+     "lights": [],
+     "x": 133,
+     "y": 185,
+     "w": 14,
+     "h": 15,
+     "url": "assets/bg/warehouse/barrel1.png",
+     "name": "barrel1"
+    },
+    {
+     "t": "barrel",
+     "front": false,
+     "lights": [],
+     "x": 149,
+     "y": 185,
+     "w": 14,
+     "h": 15,
+     "url": "assets/bg/warehouse/barrel2.png",
+     "name": "barrel2"
+    },
+    {
+     "t": "desk",
+     "front": false,
+     "lights": [
+      {
+       "x": 274,
+       "y": 172,
+       "r": 36,
+       "col": "#ffb860",
+       "fl": 0.15
+      }
+     ],
+     "x": 238,
+     "y": 172,
+     "w": 44,
+     "h": 28,
+     "url": "assets/bg/warehouse/desk1.png",
+     "name": "desk1"
+    },
+    {
+     "t": "crate",
+     "front": false,
+     "lights": [],
+     "x": 349,
+     "y": 178,
+     "w": 22,
+     "h": 22,
+     "url": "assets/bg/warehouse/crate3.png",
+     "name": "crate3"
+    },
+    {
+     "t": "crate",
+     "front": false,
+     "lights": [],
+     "x": 382,
+     "y": 184,
+     "w": 16,
+     "h": 16,
+     "url": "assets/bg/warehouse/crate4.png",
+     "name": "crate4"
+    },
+    {
+     "t": "barrel",
+     "front": false,
+     "lights": [],
+     "x": 423,
+     "y": 185,
+     "w": 14,
+     "h": 15,
+     "url": "assets/bg/warehouse/barrel3.png",
+     "name": "barrel3"
+    }
+   ],
+   "cond": []
+  },
+  "pier": {
+   "def": {
+    "id": "pier",
+    "name": "소금 나루 — 부두",
+    "width": 640,
+    "theme": "lake",
+    "time": "night",
+    "weather": "ash",
+    "dark": 0.45,
+    "music": "night",
+    "amb": "water",
+    "water": "#141c26",
+    "props": [
+     {
+      "t": "dock",
+      "x0": 0,
+      "x1": 600
+     },
+     {
+      "t": "lamp",
+      "x": 90,
+      "h": 38,
+      "lit": false
+     },
+     {
+      "t": "boat",
+      "x": 200,
+      "y": 216,
+      "w": 56
+     },
+     {
+      "t": "boat",
+      "x": 330,
+      "y": 218,
+      "w": 48
+     },
+     {
+      "t": "crate",
+      "x": 420
+     },
+     {
+      "t": "boat",
+      "x": 520,
+      "y": 216,
+      "w": 60
+     },
+     {
+      "t": "reeds",
+      "x": 610,
+      "w": 30
+     }
+    ]
+   },
+   "moon": true,
+   "dyn": [
+    {
+     "type": "water",
+     "y0": 163,
+     "y1": 270,
+     "f": 0.3,
+     "col": "#141c26"
+    }
+   ],
+   "lights": [],
+   "layers": [
+    {
+     "f": 0,
+     "w": 480,
+     "h": 270,
+     "url": "assets/bg/pier/layer0.png"
+    },
+    {
+     "f": 0.12,
+     "w": 500,
+     "h": 270,
+     "url": "assets/bg/pier/layer1.png"
+    },
+    {
+     "f": 0.3,
+     "w": 528,
+     "h": 270,
+     "url": "assets/bg/pier/layer2.png"
+    }
+   ],
+   "props": [
+    {
+     "t": "dock",
+     "front": false,
+     "lights": [],
+     "x": 0,
+     "y": 200,
+     "w": 601,
+     "h": 31,
+     "url": "assets/bg/pier/dock1.png",
+     "name": "dock1"
+    },
+    {
+     "t": "lamp",
+     "front": false,
+     "lights": [],
+     "x": 85,
+     "y": 153,
+     "w": 11,
+     "h": 47,
+     "url": "assets/bg/pier/lamp1.png",
+     "name": "lamp1"
+    },
+    {
+     "t": "boat",
+     "front": false,
+     "lights": [],
+     "x": 172,
+     "y": 207,
+     "w": 56,
+     "h": 9,
+     "url": "assets/bg/pier/boat1.png",
+     "name": "boat1"
+    },
+    {
+     "t": "boat",
+     "front": false,
+     "lights": [],
+     "x": 306,
+     "y": 209,
+     "w": 48,
+     "h": 9,
+     "url": "assets/bg/pier/boat2.png",
+     "name": "boat2"
+    },
+    {
+     "t": "crate",
+     "front": false,
+     "lights": [],
+     "x": 413,
+     "y": 186,
+     "w": 14,
+     "h": 14,
+     "url": "assets/bg/pier/crate1.png",
+     "name": "crate1"
+    },
+    {
+     "t": "boat",
+     "front": false,
+     "lights": [],
+     "x": 490,
+     "y": 207,
+     "w": 60,
+     "h": 9,
+     "url": "assets/bg/pier/boat3.png",
+     "name": "boat3"
+    },
+    {
+     "t": "reeds",
+     "front": false,
+     "lights": [],
+     "x": 610,
+     "y": 181,
+     "w": 29,
+     "h": 28,
+     "url": "assets/bg/pier/reeds1.png",
+     "name": "reeds1"
+    }
+   ],
+   "cond": []
+  },
+  "manor": {
+   "def": {
+    "id": "manor",
+    "name": "행정관 저택 — 지하",
+    "width": 600,
+    "theme": "interior",
+    "time": "night",
+    "wallKind": "rich",
+    "wall": "#4a3038",
+    "floor": "#2a1a20",
+    "carpet": "#5a2a2a",
+    "dark": 0.3,
+    "music": "tension",
+    "grass": false,
+    "props": [
+     {
+      "t": "painting",
+      "x": 70,
+      "y": 70
+     },
+     {
+      "t": "bookshelf",
+      "x": 140,
+      "w": 56,
+      "h": 84
+     },
+     {
+      "t": "fireplace",
+      "x": 300
+     },
+     {
+      "t": "crate",
+      "x": 460,
+      "s": 20
+     },
+     {
+      "t": "crate",
+      "x": 484,
+      "s": 20
+     },
+     {
+      "t": "crate",
+      "x": 472,
+      "s": 14,
+      "base": 180
+     },
+     {
+      "t": "candle",
+      "x": 540,
+      "y": 160
+     }
+    ]
+   },
+   "moon": true,
+   "dyn": [
+    {
+     "type": "fire",
+     "x": 300,
+     "y": 196,
+     "small": true
+    }
+   ],
+   "lights": [],
+   "layers": [
+    {
+     "f": 1,
+     "w": 600,
+     "h": 270,
+     "url": "assets/bg/manor/layer0.png"
+    }
+   ],
+   "props": [
+    {
+     "t": "painting",
+     "front": false,
+     "lights": [],
+     "x": 67,
+     "y": 67,
+     "w": 40,
+     "h": 48,
+     "url": "assets/bg/manor/painting1.png",
+     "name": "painting1"
+    },
+    {
+     "t": "bookshelf",
+     "front": false,
+     "lights": [],
+     "x": 140,
+     "y": 116,
+     "w": 56,
+     "h": 87,
+     "url": "assets/bg/manor/bookshelf1.png",
+     "name": "bookshelf1"
+    },
+    {
+     "t": "fireplace",
+     "front": false,
+     "lights": [
+      {
+       "x": 300,
+       "y": 188,
+       "r": 120,
+       "col": "#ff9040",
+       "fl": 0.18,
+       "id": "fire"
+      }
+     ],
+     "x": 272,
+     "y": 150,
+     "w": 57,
+     "h": 50,
+     "url": "assets/bg/manor/fireplace1.png",
+     "name": "fireplace1"
+    },
+    {
+     "t": "crate",
+     "front": false,
+     "lights": [],
+     "x": 450,
+     "y": 180,
+     "w": 20,
+     "h": 20,
+     "url": "assets/bg/manor/crate1.png",
+     "name": "crate1"
+    },
+    {
+     "t": "crate",
+     "front": false,
+     "lights": [],
+     "x": 474,
+     "y": 180,
+     "w": 20,
+     "h": 20,
+     "url": "assets/bg/manor/crate2.png",
+     "name": "crate2"
+    },
+    {
+     "t": "crate",
+     "front": false,
+     "lights": [],
+     "x": 465,
+     "y": 166,
+     "w": 14,
+     "h": 14,
+     "url": "assets/bg/manor/crate3.png",
+     "name": "crate3"
+    },
+    {
+     "t": "candle",
+     "front": false,
+     "lights": [
+      {
+       "x": 540,
+       "y": 152,
+       "r": 36,
+       "col": "#ffb860",
+       "fl": 0.15
+      }
+     ],
+     "x": 539,
+     "y": 152,
+     "w": 3,
+     "h": 8,
+     "url": "assets/bg/manor/candle1.png",
+     "name": "candle1"
+    }
+   ],
+   "cond": []
   }
  },
  "poses": [
@@ -2101,10 +3471,53 @@
    "top": 38,
    "theme": "#7c7c84",
    "ash": 0
+  },
+  "petro": {
+   "light": {},
+   "top": 38,
+   "theme": "#8a5aa0",
+   "ash": 0
+  },
+  "ilsa": {
+   "light": {},
+   "top": 38,
+   "theme": "#9a9ab8",
+   "ash": 0
+  },
+  "fin": {
+   "light": {},
+   "top": 31,
+   "theme": "#8a7a60",
+   "ash": 0
+  },
+  "hamel": {
+   "light": {},
+   "top": 37,
+   "theme": "#a8b8d8",
+   "ash": 0
+  },
+  "guard": {
+   "light": {},
+   "top": 41,
+   "theme": "#a06040",
+   "ash": 0
+  },
+  "merc": {
+   "light": {},
+   "top": 40,
+   "theme": "#a04030",
+   "ash": 0
+  },
+  "physician": {
+   "light": {},
+   "top": 39,
+   "theme": "#7a9ab0",
+   "ash": 0
   }
  },
  "ghosts": [
-  "sol"
+  "sol",
+  "hamel"
  ],
  "mons": {
   "shade": {

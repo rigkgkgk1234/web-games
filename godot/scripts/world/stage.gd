@@ -36,6 +36,13 @@ func _shade() -> void:
 			l.set_dark(dark)
 
 
+## 이름 붙은 등불의 밝기 배율 (없는 이름은 1 = 본래대로)
+func set_lights(dims: Dictionary) -> void:
+	for l in find_children("*", "PointLight2D", true, false):
+		if l is LampLight and l.id != "":
+			l.dim = dims.get(l.id, 1.0)
+
+
 ## 지금 조사할 수 있는 곳 (조건이 맞는 것만)
 func hotspots() -> Array[Hotspot]:
 	var out: Array[Hotspot] = []

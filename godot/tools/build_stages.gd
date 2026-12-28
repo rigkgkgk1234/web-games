@@ -74,6 +74,7 @@ func _lamp(root: Node, parent: Node, l: Dictionary, name: String, off := Vector2
 	L.radius = l.r
 	L.glow_color = Color(l.col)
 	L.flicker = l.fl
+	L.id = l.get("id", "")
 	_add(root, parent, L, name)
 
 
@@ -84,7 +85,8 @@ func _stage(id: String, s: Dictionary) -> void:
 	S.width = int(s.def.width)
 	S.dark = s.def.dark
 	S.music = "res://assets/audio/music/%s.ogg" % s.def.music
-	S.ambience = "res://assets/audio/amb/%s.ogg" % s.def.amb
+	if s.def.has("amb"):
+		S.ambience = "res://assets/audio/amb/%s.ogg" % s.def.amb
 	_add(S, S, CanvasModulate.new(), "Dark")
 	var layers := _add(S, S, Node2D.new(), "Layers")
 	for i in s.layers.size():

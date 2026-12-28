@@ -251,7 +251,7 @@ func fallen() -> Array[Unit]:
 func _first(ct: Dictionary) -> Unit:
 	var best: Unit = null
 	for u in ct:
-		if best == null or ct[u] < ct[best] or (ct[u] == ct[best] and u.hero and not best.hero):
+		if best == null or ct[u] < ct[best] or (ct[u] == ct[best] and u.hero):   # 똑같이 돌아왔으면 동료가 먼저, 동료끼리는 뒤에 선 쪽이 먼저
 			best = u
 	return best
 

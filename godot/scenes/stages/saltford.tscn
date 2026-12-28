@@ -1,0 +1,350 @@
+[gd_scene load_steps=23 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/stage.gd" id="1_4nhsm"]
+[ext_resource type="Texture2D" path="res://assets/bg/saltford/layer0.png" id="2_nonw8"]
+[ext_resource type="Texture2D" path="res://assets/bg/saltford/layer1.png" id="3_k4bct"]
+[ext_resource type="Texture2D" path="res://assets/bg/saltford/layer2.png" id="4_tfd0a"]
+[ext_resource type="Texture2D" path="res://assets/bg/saltford/layer3.png" id="5_6w0qd"]
+[ext_resource type="Texture2D" path="res://assets/bg/saltford/wallgate1.png" id="6_1fn12"]
+[ext_resource type="Texture2D" path="res://assets/bg/saltford/house1.png" id="7_533r1"]
+[ext_resource type="Script" path="res://scripts/world/lamp_light.gd" id="8_7ffkr"]
+[ext_resource type="Texture2D" path="res://assets/bg/saltford/banner1.png" id="9_okhwc"]
+[ext_resource type="Texture2D" path="res://assets/bg/saltford/house2.png" id="10_vsn46"]
+[ext_resource type="Texture2D" path="res://assets/bg/saltford/beacon1.png" id="11_qm7vb"]
+[ext_resource type="Texture2D" path="res://assets/bg/saltford/barricade1.png" id="12_fesry"]
+[ext_resource type="Texture2D" path="res://assets/bg/saltford/house3.png" id="13_2725n"]
+[ext_resource type="Texture2D" path="res://assets/bg/saltford/crate1.png" id="14_cp4lc"]
+[ext_resource type="Texture2D" path="res://assets/bg/saltford/crate2.png" id="15_w8ipk"]
+[ext_resource type="Texture2D" path="res://assets/bg/saltford/barrel1.png" id="16_xavbc"]
+[ext_resource type="Texture2D" path="res://assets/bg/saltford/house4.png" id="17_8mg3g"]
+[ext_resource type="Texture2D" path="res://assets/bg/saltford/lamp1.png" id="18_mjets"]
+[ext_resource type="Texture2D" path="res://assets/bg/saltford/fence1.png" id="19_oklvk"]
+[ext_resource type="Script" path="res://scripts/world/hotspot.gd" id="20_k8ruy"]
+
+[sub_resource type="Gradient" id="Gradient_sx2eb"]
+offsets = PackedFloat32Array(0, 0.08, 0.92, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.85, 1, 1, 1, 0.85, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_sq4r1"]
+offsets = PackedFloat32Array(0, 0.7, 0.71, 1)
+colors = PackedColorArray(0.47843137, 0.4627451, 0.5019608, 1, 0.47843137, 0.4627451, 0.5019608, 1, 0.78431374, 0.76862746, 0.78431374, 1, 0.78431374, 0.76862746, 0.78431374, 1)
+
+[node name="saltford" type="Node2D"]
+script = ExtResource("1_4nhsm")
+place = "소금 나루"
+width = 1100
+music = "res://assets/audio/music/tension.ogg"
+ambience = "res://assets/audio/amb/wind.ogg"
+dark = 0.4
+
+[node name="Dark" type="CanvasModulate" parent="."]
+
+[node name="Layers" type="Node2D" parent="."]
+
+[node name="Layer0" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer0"]
+texture = ExtResource("2_nonw8")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer1" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0.12, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer1"]
+texture = ExtResource("3_k4bct")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer2" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0.4, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer2"]
+texture = ExtResource("4_tfd0a")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer3" type="Parallax2D" parent="Layers"]
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer3"]
+texture = ExtResource("5_6w0qd")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Props" type="Node2D" parent="."]
+
+[node name="Wallgate1" type="Sprite2D" parent="Props"]
+position = Vector2(0, 82)
+texture = ExtResource("6_1fn12")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="House1" type="Sprite2D" parent="Props"]
+position = Vector2(104, 98)
+texture = ExtResource("7_533r1")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Light1" type="PointLight2D" parent="Props/House1"]
+position = Vector2(39.33333, 57.600006)
+texture_scale = 0.40625
+script = ExtResource("8_7ffkr")
+radius = 26.0
+glow_color = Color(1, 0.72156864, 0.3764706, 1)
+flicker = 0.08
+
+[node name="Light2" type="PointLight2D" parent="Props/House1"]
+position = Vector2(82.66667, 57.600006)
+texture_scale = 0.40625
+script = ExtResource("8_7ffkr")
+radius = 26.0
+glow_color = Color(1, 0.72156864, 0.3764706, 1)
+flicker = 0.08
+
+[node name="Banner1" type="Sprite2D" parent="Props"]
+position = Vector2(148, 58)
+texture = ExtResource("9_okhwc")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="House2" type="Sprite2D" parent="Props"]
+position = Vector2(244, 113)
+texture = ExtResource("10_vsn46")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Light1" type="PointLight2D" parent="Props/House2"]
+position = Vector2(36, 51.240005)
+texture_scale = 0.40625
+script = ExtResource("8_7ffkr")
+radius = 26.0
+glow_color = Color(1, 0.72156864, 0.3764706, 1)
+flicker = 0.08
+
+[node name="Light2" type="PointLight2D" parent="Props/House2"]
+position = Vector2(76, 51.240005)
+texture_scale = 0.40625
+script = ExtResource("8_7ffkr")
+radius = 26.0
+glow_color = Color(1, 0.72156864, 0.3764706, 1)
+flicker = 0.08
+
+[node name="Beacon1" type="Sprite2D" parent="Props"]
+position = Vector2(411, 78)
+texture = ExtResource("11_qm7vb")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Light1" type="PointLight2D" parent="Props/Beacon1"]
+position = Vector2(9, 14)
+texture_scale = 1.09375
+script = ExtResource("8_7ffkr")
+radius = 70.0
+glow_color = Color(0.8745098, 0.9098039, 1, 1)
+flicker = 0.35
+id = "beacon"
+
+[node name="Barricade1" type="Sprite2D" parent="Props"]
+position = Vector2(466, 170)
+texture = ExtResource("12_fesry")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="House3" type="Sprite2D" parent="Props"]
+position = Vector2(554, 100)
+texture = ExtResource("13_2725n")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Crate1" type="Sprite2D" parent="Props"]
+position = Vector2(693, 186)
+texture = ExtResource("14_cp4lc")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Crate2" type="Sprite2D" parent="Props"]
+position = Vector2(709, 190)
+texture = ExtResource("15_w8ipk")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Barrel1" type="Sprite2D" parent="Props"]
+position = Vector2(723, 185)
+texture = ExtResource("16_xavbc")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="House4" type="Sprite2D" parent="Props"]
+position = Vector2(774, 71)
+texture = ExtResource("17_8mg3g")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Light1" type="PointLight2D" parent="Props/House4"]
+position = Vector2(41, 74.520004)
+texture_scale = 0.40625
+script = ExtResource("8_7ffkr")
+radius = 26.0
+glow_color = Color(1, 0.72156864, 0.3764706, 1)
+flicker = 0.08
+
+[node name="Light2" type="PointLight2D" parent="Props/House4"]
+position = Vector2(86, 74.520004)
+texture_scale = 0.40625
+script = ExtResource("8_7ffkr")
+radius = 26.0
+glow_color = Color(1, 0.72156864, 0.3764706, 1)
+flicker = 0.08
+
+[node name="Light3" type="PointLight2D" parent="Props/House4"]
+position = Vector2(111, 74.520004)
+texture_scale = 0.40625
+script = ExtResource("8_7ffkr")
+radius = 26.0
+glow_color = Color(1, 0.72156864, 0.3764706, 1)
+flicker = 0.08
+
+[node name="Lamp1" type="Sprite2D" parent="Props"]
+position = Vector2(945, 147)
+texture = ExtResource("18_mjets")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Light1" type="PointLight2D" parent="Props/Lamp1"]
+position = Vector2(5, 5)
+texture_scale = 0.9375
+script = ExtResource("8_7ffkr")
+
+[node name="Fence1" type="Sprite2D" parent="Props"]
+position = Vector2(978, 184)
+texture = ExtResource("19_oklvk")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Hotspots" type="Node2D" parent="."]
+
+[node name="s_chapel" type="Node2D" parent="Hotspots"]
+position = Vector2(160, 200)
+script = ExtResource("20_k8ruy")
+label = "예배당 (사제 일사)"
+run = "s_chapel"
+height = 40.0
+must = true
+verb_text = "들어가기"
+
+[node name="s_gate" type="Node2D" parent="Hotspots"]
+position = Vector2(70, 200)
+script = ExtResource("20_k8ruy")
+label = "성문 게시판"
+run = "s_gate"
+height = 50.0
+
+[node name="s_clinic" type="Node2D" parent="Hotspots"]
+position = Vector2(295, 200)
+script = ExtResource("20_k8ruy")
+label = "의원 (코윈)"
+run = "s_clinic"
+height = 40.0
+verb_text = "들어가기"
+
+[node name="s_fin" type="Node2D" parent="Hotspots"]
+position = Vector2(360, 200)
+script = ExtResource("20_k8ruy")
+kind = 0
+label = "고아 소년"
+run = "s_fin"
+look = "fin"
+face = 1
+
+[node name="s_beacon" type="Node2D" parent="Hotspots"]
+position = Vector2(420, 200)
+script = ExtResource("20_k8ruy")
+label = "꺼져 가는 등불"
+run = "s_beacon"
+height = 110.0
+
+[node name="s_serin" type="Node2D" parent="Hotspots"]
+position = Vector2(520, 200)
+script = ExtResource("20_k8ruy")
+kind = 0
+label = "세린"
+run = "s_serin"
+look = "serin"
+when = "!serin_joined && (serin_fate=='prisoner' || serin_fate=='released')"
+
+[node name="s_warehouse" type="Node2D" parent="Hotspots"]
+position = Vector2(620, 200)
+script = ExtResource("20_k8ruy")
+label = "잠긴 창고"
+run = "s_warehouse"
+height = 40.0
+must = true
+verb_text = "조사"
+
+[node name="s_crates" type="Node2D" parent="Hotspots"]
+position = Vector2(716, 200)
+script = ExtResource("20_k8ruy")
+label = "빈 상자 더미"
+run = "s_crates"
+height = 26.0
+
+[node name="s_manor" type="Node2D" parent="Hotspots"]
+position = Vector2(850, 200)
+script = ExtResource("20_k8ruy")
+label = "행정관 저택"
+run = "s_manor"
+height = 40.0
+
+[node name="s_lamppost" type="Node2D" parent="Hotspots"]
+position = Vector2(950, 200)
+script = ExtResource("20_k8ruy")
+label = "저택 앞 가로등"
+run = "s_lamppost"
+height = 50.0
+
+[node name="s_pier" type="Node2D" parent="Hotspots"]
+position = Vector2(1086, 200)
+script = ExtResource("20_k8ruy")
+kind = 2
+label = "부두"
+run = "s_pier"
+face = 1
+
+[node name="s_mira" type="Node2D" parent="Hotspots"]
+position = Vector2(450, 200)
+script = ExtResource("20_k8ruy")
+kind = 0
+label = "미라"
+run = "s_mira"
+look = "mira"
+
+[node name="s_bran" type="Node2D" parent="Hotspots"]
+position = Vector2(390, 200)
+script = ExtResource("20_k8ruy")
+kind = 0
+label = "브란"
+run = "s_bran"
+look = "bran"
+face = 1
+
+[node name="Front" type="Node2D" parent="."]
+z_index = 50
+
+[node name="Ash" type="CPUParticles2D" parent="."]
+z_index = 60
+position = Vector2(550, 135)
+amount = 194
+lifetime = 14.0
+preprocess = 14.0
+emission_shape = 3
+emission_rect_extents = Vector2(570, 145)
+direction = Vector2(-0.1, 1)
+spread = 12.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 8.0
+initial_velocity_max = 18.0
+scale_amount_min = 0.9
+scale_amount_max = 1.7
+color_ramp = SubResource("Gradient_sx2eb")
+color_initial_ramp = SubResource("Gradient_sq4r1")

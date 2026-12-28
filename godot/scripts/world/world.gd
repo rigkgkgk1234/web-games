@@ -10,6 +10,7 @@ var actors := {}          # id → Character  (탐색 장면의 사람은 "o:" �
 var cam_x := 0.0
 var cam_follow := ""
 var rate := 1.0           # 빨리 넘기기 배율
+var lights := {}          # 대본이 끄거나 줄인 등불 { 이름: 밝기 배율 }
 var last_at := {}         # 무대에서 사라진 사람이 서 있던 자리
 var _shake := 0.0
 var _shake_t := 0.0
@@ -29,6 +30,7 @@ func load_stage(id: String, x := 0.0) -> void:
 		stage_id = id
 		$StageRoot.add_child(stage)
 	set_dark(stage.base_dark)
+	set_lights({})
 	last_at = {}
 	cam_follow = ""
 	set_cam(x)
@@ -44,6 +46,12 @@ func set_dark(x: float) -> void:
 	stage.dark = x
 	for a: Character in actors.values():
 		a.lamp.set_dark(x)
+
+
+## 무대의 등불을 끄거나 줄임 (무대를 새로 깔면 본래대로)
+func set_lights(dims: Dictionary) -> void:
+	lights = dims
+	stage.set_lights(dims)
 
 
 func spawn(id: String, look: String, x: float, face := 1, kind := "char") -> Character:

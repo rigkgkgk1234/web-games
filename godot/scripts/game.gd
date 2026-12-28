@@ -2,8 +2,8 @@ class_name Game
 extends Control
 ## 게임 진행: 대본 실행기의 host, 장면 전환, 저장, 타이틀 · 메뉴
 
-const STORY := ["ch0", "ch1", "ch1_end"]
-const TITLES := [["서장", "재가 내리는 밤"], ["1장", "잿빛 숲"]]
+const STORY := ["ch0", "ch1", "ch2", "ch2_end"]
+const TITLES := [["서장", "재가 내리는 밤"], ["1장", "잿빛 숲"], ["2장", "소금 나루"]]
 const TUTORIAL := {
 	"explore": ["돌아다니기", "가고 싶은 곳을 누르거나 키보드 ← → (A · D)로 걷습니다.\n\n사람이나 물건 가까이 가면 *대화 · 조사* 이름표가 나타납니다. 이름표를 누르거나 E · Space 로 말을 걸고 살펴봅니다.\n\n표시가 없는 사람과 물건도 많으니 구석구석 다가가 보세요. 무엇을 알아냈는지에 따라 *이야기가 달라집니다.*\n\n땅 위의 깜박이는 화살표는 다른 곳으로 가는 길입니다. *어떤 일은 다시 돌아올 수 없습니다.*"],
 	"choice": ["선택", "이 이야기의 선택은 되돌릴 수 없습니다. 누군가는 당신의 선택을 *기억*합니다.\n\n메뉴의 *여정의 기록*에서 동료들의 마음과 지금까지의 선택을 볼 수 있습니다."],
@@ -306,7 +306,7 @@ func cmd(n: Dictionary) -> void:
 			if c == null:
 				return
 			c.pose = ""
-			world.walk(c, a[1].to_float(), float(o.get("speed", "62")))
+			world.walk(c, a[1].to_float(), float(o.get("speed", a[2] if a.size() > 2 else "62")))
 			if o.get("wait", "") != "no":
 				await _visible()
 				if c.walking:
@@ -330,7 +330,7 @@ func cmd(n: Dictionary) -> void:
 			if g == vm.gen:
 				world.remove(c.id)
 		"music":
-			Audio.music(a[0])
+			Audio.music("" if a[0] == "off" else a[0])
 		"sfx":
 			Audio.sfx(a[0])
 		"fade":
@@ -342,6 +342,15 @@ func cmd(n: Dictionary) -> void:
 				black = a[0] == "out"
 		"dark":
 			world.set_dark(world.stage.base_dark if a[0] == "reset" else a[0].to_float())
+		"light":   # 등불이름 off · on · dim 0.5
+			var L := world.lights.duplicate()
+			if a[1] == "on":
+				L.erase(a[0])
+			else:
+				L[a[0]] = 0.0 if a[1] == "off" else a[2].to_float()
+			world.set_lights(L)
+		"flash":
+			ui.flash(Color(a[0] if a else "#ffffff"), a[1].to_float() if a.size() > 1 else 0.8)
 		"vfx":
 			await _visible()
 			var c := world.find(a[1])
@@ -400,7 +409,7 @@ func view() -> Dictionary:
 	for c: Character in world.actors.values():
 		if c.fade >= 0 and not c.id.begins_with("b:"):
 			list.append({"id": c.id, "look": c.look, "kind": c.kind, "x": c.position.x if is_nan(c.target) else c.target, "face": c.face, "pose": c.pose, "light": c.light_on, "z": c.z_index})
-	return {"stage": world.stage_id, "cam": world.cam_x, "actors": list, "music": Audio.music_path, "dark": world.stage.dark, "explore": explore.active}
+	return {"stage": world.stage_id, "cam": world.cam_x, "actors": list, "music": Audio.music_path, "dark": world.stage.dark, "lights": world.lights, "explore": explore.active}
 
 
 func set_view(v: Dictionary) -> void:
@@ -411,6 +420,7 @@ func set_view(v: Dictionary) -> void:
 		a.light_on = c.light
 		a.z_index = int(c.z)
 	world.set_dark(v.get("dark", world.stage.base_dark))
+	world.set_lights(v.get("lights", {}).duplicate())
 	explore.active = v.explore
 	if v.explore:
 		world.cam_follow = "ian"
@@ -523,33 +533,22 @@ func new_game() -> void:
 	])
 	if r == null:
 		return
-	var from = await ui.ask("어디부터", [], [
-		["서장부터", "start", "하솔 마을에서 이야기를 시작합니다."],
-		["1장부터", "ch1_start", "서장을 건너뛰고 잿빛 숲에서 시작합니다. 서장에서 고를 수 있던 선택과 물건은 없는 채로 이어집니다."],
-	])
-	if from == null:
-		return
 	State.settings.diff = r
-	begin(from)
+	begin()
 
 
-## label: 시작할 곳. "ch1_start" 면 서장을 지난 셈으로 치고 1장부터
-func begin(label := "start") -> void:
+func begin() -> void:
 	loading = true
 	await ui.fade(true, 0.7)
 	_cancel()
 	_reset_view()
 	State.reset()
-	if label == "ch1_start":
-		State.gain_xp(int(DB.d.xp_gain.tut1 + DB.d.xp_gain.tut2 + DB.d.xp_gain.duel_bran))
-		State.party = ["ian", "mira", "bran", "corwin"]
-		State.look.mira = "mira"
 	ui.log_lines.clear()
 	ui.title.hide()
 	on_title = false
 	loading = false
 	black = true
-	run_script(label)
+	run_script("start")
 
 
 func open_menu() -> void:
@@ -578,7 +577,7 @@ func _relation(id: String) -> String:
 		match State.v.serin_fate:
 			"dead":
 				return "잿빛 숲에서 이안의 손에 죽었다."
-			"released":
+			"released" when "serin" not in State.party and not State.val("serin_joined"):
 				return "숲에서 풀려나 사라졌다. 어디선가 지켜보고 있을지도 모른다."
 		return "이안 일행을 동료라 부른다. 웃는 얼굴이 늘었다." if v >= 7 else "여전히 날이 서 있지만, 이안 일행과 함께 걷는다." if v >= 4 else "경계를 풀지 않는다. 언제든 칼을 뽑을 수 있다." if v >= 2 else "이안 일행을 원수로 여긴다."
 	return "이안을 다시 전우로 여긴다. 등을 맡길 수 있다." if v >= 8 else "팔 년 전의 일을 묻어 두기로 한 듯하다." if v >= 5 else "이안을 지켜보고 있다. 아직 판단을 미뤘다." if v >= 3 else "이안을 탈영병으로만 본다."
@@ -591,7 +590,7 @@ func _journal_into(box: Control) -> void:
 		if id != "serin" or State.v.has("serin_fate"):   # 세린은 만난 뒤에
 			line.call("%s — %s" % [DB.d.trust[id], _relation(id)])
 	if State.chapter >= 1:
-		line.call("코윈 — " + ("숲에서 입은 상처가 깊다." if State.val("corwin_wounded") else "대장을 따르는 젊은 기사. 아직 살아 있다."))
+		line.call("코윈 — " + ("소금 나루의 등불이 되었다." if State.val("corwin_dead") else "숲에서 입은 상처가 깊다." if State.val("corwin_wounded") and not State.val("corwin_healed") else "대장을 따르는 젊은 기사. 아직 살아 있다."))
 	line.call("\n기술 · 파티 레벨 %d" % State.lv, DB.AMBER)
 	for id in State.party:
 		line.call("%s — %s" % [DB.d.heroes[id].name, " · ".join(BattleCore.skills_of(id, State.chapter, State.picks).map(LevelUp.name_of) + BattleCore.picks_of(id, State.picks).filter(LevelUp.is_trait).map(LevelUp.name_of))])

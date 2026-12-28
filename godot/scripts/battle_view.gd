@@ -26,6 +26,7 @@ var token := 0            # 불러오기 · 타이틀로 끊으면 올라감 (�
 var cur: BattleCore.Unit  # 지금 차례
 var _cmd: BattleCore.Unit # 명령을 고르는 중인 동료
 var _menu := true
+var _skip := false        # 전투 연습을 건너뜀
 var _targets := {}        # 고를 수 있는 대상 Unit → 할 일
 var _home := {}
 var _slot := {}           # 적이 선 자리 번호
@@ -43,6 +44,7 @@ var _spk := RegEx.create_from_string("^([^@/]+)(?:@([a-z_0-9]+))?(?:/(.+))?$")
 @onready var box: Control = ui.get_node("%Battle")
 @onready var cmds: VBoxContainer = ui.get_node("%Commands")
 @onready var auto_button: Button = ui.get_node("%BattleAuto")
+@onready var skip_button: Button = ui.get_node("%BattleSkip")
 
 
 func _ready() -> void:
@@ -52,6 +54,12 @@ func _ready() -> void:
 		_sync_auto()
 		if auto and _cmd:
 			_choose(B.auto(_cmd)))
+	skip_button.pressed.connect(func():
+		Audio.sfx("confirm")
+		skip_button.hide()
+		_skip = true
+		if _cmd:
+			_choose({}))
 
 
 func _sync_auto() -> void:
@@ -145,7 +153,9 @@ func _fight(tries: int) -> String:
 	# 이야기가 벌어지던 그 자리에서 싸움
 	if world.stage_id == def.scene:
 		var dark := world.stage.dark
+		var lights := world.lights
 		world.load_stage(def.scene, world.cam_x)
+		world.set_lights(lights)
 		world.set_dark(minf(dark, 0.62))   # 너무 어두우면 싸우는 모습이 안 보이므로 조금 밝힘
 	else:
 		world.load_stage(def.scene, float(def.get("cam", 0)))
@@ -167,6 +177,8 @@ func _fight(tries: int) -> String:
 	cur = null
 	_sync_vis()
 	_sync_auto()
+	_skip = false
+	skip_button.visible = def.has("tutorial") and S.seen.has("won_" + id)   # 예전에 이겨 본 전투 연습만
 	ui._clear(cmds)
 	_render()
 	box.show()
@@ -187,7 +199,7 @@ func _fight(tries: int) -> String:
 	if def.has("tutorial"):
 		await game.tutorial(def.tutorial, TUT[def.tutorial])
 	await _play(B.pending_say)
-	while B.outcome == "":
+	while B.outcome == "" and not _skip:
 		if tok != token:
 			return "cancelled"
 		var t := B.next_turn()
@@ -195,7 +207,7 @@ func _fight(tries: int) -> String:
 		await _play(t.ev)
 		if tok != token:
 			return "cancelled"
-		if u == null or t.skip or B.outcome != "":
+		if u == null or t.skip or B.outcome != "" or _skip:
 			continue
 		cur = u
 		_render()
@@ -204,6 +216,8 @@ func _fight(tries: int) -> String:
 			await _wait(0.26)
 			if tok != token:
 				return "cancelled"
+			if _skip:
+				break
 			ev = B.enemy_act(u)
 		else:
 			var c: Dictionary
@@ -216,12 +230,23 @@ func _fight(tries: int) -> String:
 				c = await picked
 			if tok != token:
 				return "cancelled"
+			if _skip:
+				break
 			ev = B.hero_act(u, c)
 		await _play(ev)
 	if tok != token:
 		return "cancelled"
 	# 결과
 	cur = null
+	skip_button.hide()
+	if _skip:   # 싸우지 않은 셈: 쓴 물건은 그대로 두고 경험치만 받음
+		_targets = {}
+		_render()
+		await LevelUp.reward(ui, "전투 연습을 건너뛰었다", int(DB.d.xp_gain.get(id, 0)))
+		if tok != token:
+			return "cancelled"
+		_close()
+		return "win"
 	_render()
 	var win := B.outcome == "win"
 	var losable: bool = def.get("losable", false)
@@ -242,6 +267,8 @@ func _fight(tries: int) -> String:
 		await LevelUp.reward(ui, won if win else "전투 끝", int(DB.d.xp_gain.get(id, 0)))
 	if tok != token:
 		return "cancelled"
+	if win and def.has("tutorial"):
+		S.seen["won_" + id] = 1
 	_close()
 	return "win" if win else "lose"
 
@@ -410,9 +437,9 @@ func _render() -> void:
 	ui.get_node("%Light").queue_redraw()
 	ui.get_node("%Timeline").queue_redraw()
 	ui.get_node("%Party").queue_redraw()
-	ui.get_node("%Counter").visible = def.has("survive")
+	ui.get_node("%BattleGoal").visible = def.has("survive")
 	if def.has("survive"):
-		ui.get_node("%CounterText").text = "버티기 %d / %d" % [mini(B.round_no, def.survive), def.survive]
+		ui.get_node("%BattleGoalText").text = "버티기 %d / %d" % [mini(B.round_no, def.survive), def.survive]
 
 
 func _sync_vis() -> void:
