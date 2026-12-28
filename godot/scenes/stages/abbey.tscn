@@ -1,0 +1,325 @@
+[gd_scene load_steps=29 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/stage.gd" id="1_q3ons"]
+[ext_resource type="Texture2D" path="res://assets/bg/abbey/layer0.png" id="2_catyk"]
+[ext_resource type="Texture2D" path="res://assets/bg/abbey/layer1.png" id="3_usjm1"]
+[ext_resource type="Texture2D" path="res://assets/bg/abbey/layer2.png" id="4_gy3k1"]
+[ext_resource type="Texture2D" path="res://assets/bg/abbey/rpillar1.png" id="5_mdhbf"]
+[ext_resource type="Texture2D" path="res://assets/bg/abbey/rubble1.png" id="6_nldx7"]
+[ext_resource type="Texture2D" path="res://assets/bg/abbey/window1.png" id="7_d4yce"]
+[ext_resource type="Script" path="res://scripts/world/lamp_light.gd" id="8_ax70e"]
+[ext_resource type="Texture2D" path="res://assets/bg/abbey/pillar1.png" id="9_ymuf6"]
+[ext_resource type="Texture2D" path="res://assets/bg/abbey/ashpile1.png" id="10_bp2lb"]
+[ext_resource type="Texture2D" path="res://assets/bg/abbey/statueT1.png" id="11_0ayeq"]
+[ext_resource type="Texture2D" path="res://assets/bg/abbey/rpillar2.png" id="12_ex7gb"]
+[ext_resource type="Texture2D" path="res://assets/bg/abbey/rubble2.png" id="13_lsx0l"]
+[ext_resource type="Texture2D" path="res://assets/bg/abbey/bookshelf1.png" id="14_5w2nt"]
+[ext_resource type="Texture2D" path="res://assets/bg/abbey/ashpile2.png" id="15_ahmik"]
+[ext_resource type="Texture2D" path="res://assets/bg/abbey/desk1.png" id="16_v665m"]
+[ext_resource type="Texture2D" path="res://assets/bg/abbey/bookshelf2.png" id="17_wgmoj"]
+[ext_resource type="Texture2D" path="res://assets/bg/abbey/painting1.png" id="18_bqmpt"]
+[ext_resource type="Texture2D" path="res://assets/bg/abbey/pillar2.png" id="19_4xht7"]
+[ext_resource type="Texture2D" path="res://assets/bg/abbey/fireplace1.png" id="20_k8pks"]
+[ext_resource type="Texture2D" path="res://assets/bg/abbey/rpillar3.png" id="21_g7sdc"]
+[ext_resource type="Texture2D" path="res://assets/bg/abbey/rubble3.png" id="22_x5w63"]
+[ext_resource type="Texture2D" path="res://assets/bg/abbey/stairs1.png" id="23_c405p"]
+[ext_resource type="Script" path="res://scripts/world/hotspot.gd" id="24_yb1mm"]
+[ext_resource type="Script" path="res://scripts/world/fog.gd" id="25_3ojse"]
+[ext_resource type="Script" path="res://scripts/world/fire.gd" id="26_26thf"]
+
+[sub_resource type="Gradient" id="Gradient_y63r5"]
+offsets = PackedFloat32Array(0, 0.08, 0.92, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.85, 1, 1, 1, 0.85, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_5avh6"]
+offsets = PackedFloat32Array(0, 0.7, 0.71, 1)
+colors = PackedColorArray(0.47843137, 0.4627451, 0.5019608, 1, 0.47843137, 0.4627451, 0.5019608, 1, 0.78431374, 0.76862746, 0.78431374, 1, 0.78431374, 0.76862746, 0.78431374, 1)
+
+[node name="abbey" type="Node2D"]
+script = ExtResource("1_q3ons")
+place = "무너진 수도원"
+width = 1000
+music = "res://assets/audio/music/night.ogg"
+ambience = "res://assets/audio/amb/wind.ogg"
+dark = 0.5
+
+[node name="Dark" type="CanvasModulate" parent="."]
+
+[node name="Layers" type="Node2D" parent="."]
+
+[node name="Layer0" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer0"]
+texture = ExtResource("2_catyk")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer1" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0.3, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer1"]
+texture = ExtResource("3_usjm1")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer2" type="Parallax2D" parent="Layers"]
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer2"]
+texture = ExtResource("4_gy3k1")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Props" type="Node2D" parent="."]
+
+[node name="Rpillar1" type="Sprite2D" parent="Props"]
+position = Vector2(29, 90)
+texture = ExtResource("5_mdhbf")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Rubble1" type="Sprite2D" parent="Props"]
+position = Vector2(30, 188)
+texture = ExtResource("6_nldx7")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Window1" type="Sprite2D" parent="Props"]
+position = Vector2(107, 27)
+texture = ExtResource("7_d4yce")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Light1" type="PointLight2D" parent="Props/Window1"]
+position = Vector2(23, 53)
+texture_scale = 1.09375
+script = ExtResource("8_ax70e")
+radius = 70.0
+glow_color = Color(0.78431374, 0.627451, 0.8784314, 1)
+flicker = 0.02
+
+[node name="Pillar1" type="Sprite2D" parent="Props"]
+position = Vector2(189, 0)
+texture = ExtResource("9_ymuf6")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Ashpile1" type="Sprite2D" parent="Props"]
+position = Vector2(128, 194)
+texture = ExtResource("10_bp2lb")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="StatueT1" type="Sprite2D" parent="Props"]
+position = Vector2(237, 89)
+texture = ExtResource("11_0ayeq")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Rpillar2" type="Sprite2D" parent="Props"]
+position = Vector2(349, 118)
+texture = ExtResource("12_ex7gb")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Rubble2" type="Sprite2D" parent="Props"]
+position = Vector2(348, 190)
+texture = ExtResource("13_lsx0l")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Bookshelf1" type="Sprite2D" parent="Props"]
+position = Vector2(400, 100)
+texture = ExtResource("14_5w2nt")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Ashpile2" type="Sprite2D" parent="Props"]
+position = Vector2(458, 195)
+texture = ExtResource("15_ahmik")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Desk1" type="Sprite2D" parent="Props"]
+position = Vector2(478, 172)
+texture = ExtResource("16_v665m")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Light1" type="PointLight2D" parent="Props/Desk1"]
+position = Vector2(36, 0)
+texture_scale = 0.5625
+script = ExtResource("8_ax70e")
+radius = 36.0
+glow_color = Color(1, 0.72156864, 0.3764706, 1)
+flicker = 0.15
+
+[node name="Bookshelf2" type="Sprite2D" parent="Props"]
+position = Vector2(540, 110)
+texture = ExtResource("17_wgmoj")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Painting1" type="Sprite2D" parent="Props"]
+position = Vector2(617, 63)
+texture = ExtResource("18_bqmpt")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Pillar2" type="Sprite2D" parent="Props"]
+position = Vector2(689, 0)
+texture = ExtResource("19_4xht7")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Fireplace1" type="Sprite2D" parent="Props"]
+position = Vector2(752, 150)
+texture = ExtResource("20_k8pks")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Light1" type="PointLight2D" parent="Props/Fireplace1"]
+position = Vector2(28, 38)
+texture_scale = 1.875
+script = ExtResource("8_ax70e")
+radius = 120.0
+glow_color = Color(1, 0.5647059, 0.2509804, 1)
+flicker = 0.18
+id = "fire"
+
+[node name="Rpillar3" type="Sprite2D" parent="Props"]
+position = Vector2(849, 141)
+texture = ExtResource("21_g7sdc")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Rubble3" type="Sprite2D" parent="Props"]
+position = Vector2(818, 185)
+texture = ExtResource("22_x5w63")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Stairs1" type="Sprite2D" parent="Props"]
+position = Vector2(900, 176)
+texture = ExtResource("23_c405p")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Hotspots" type="Node2D" parent="."]
+
+[node name="a_statue" type="Node2D" parent="Hotspots"]
+position = Vector2(280, 200)
+script = ExtResource("24_yb1mm")
+label = "부서진 성상"
+run = "a_statue"
+height = 118.0
+
+[node name="a_window" type="Node2D" parent="Hotspots"]
+position = Vector2(128, 200)
+script = ExtResource("24_yb1mm")
+label = "깨진 색유리 창"
+run = "a_window"
+height = 100.0
+
+[node name="a_shelf" type="Node2D" parent="Hotspots"]
+position = Vector2(428, 200)
+script = ExtResource("24_yb1mm")
+label = "약초 서가"
+run = "a_shelf"
+height = 60.0
+
+[node name="a_ledger" type="Node2D" parent="Hotspots"]
+position = Vector2(500, 200)
+script = ExtResource("24_yb1mm")
+label = "책상 위의 장부"
+run = "a_ledger"
+height = 30.0
+must = true
+
+[node name="a_journal" type="Node2D" parent="Hotspots"]
+position = Vector2(560, 200)
+script = ExtResource("24_yb1mm")
+label = "서가"
+run = "a_journal"
+height = 60.0
+
+[node name="a_painting" type="Node2D" parent="Hotspots"]
+position = Vector2(637, 200)
+script = ExtResource("24_yb1mm")
+label = "소녀의 초상"
+run = "a_painting"
+height = 100.0
+
+[node name="a_mira" type="Node2D" parent="Hotspots"]
+position = Vector2(760, 200)
+script = ExtResource("24_yb1mm")
+kind = 0
+label = "미라"
+run = "a_mira"
+look = "mira"
+
+[node name="a_rubble" type="Node2D" parent="Hotspots"]
+position = Vector2(872, 200)
+script = ExtResource("24_yb1mm")
+label = "돌무더기"
+run = "a_rubble"
+height = 26.0
+
+[node name="a_bran" type="Node2D" parent="Hotspots"]
+position = Vector2(220, 200)
+script = ExtResource("24_yb1mm")
+kind = 0
+label = "브란"
+run = "a_bran"
+look = "bran"
+face = 1
+when = "bran_state!='left'"
+
+[node name="a_serin" type="Node2D" parent="Hotspots"]
+position = Vector2(340, 200)
+script = ExtResource("24_yb1mm")
+kind = 0
+label = "세린"
+run = "a_serin"
+look = "serin"
+when = "p_serin"
+
+[node name="a_crypt" type="Node2D" parent="Hotspots"]
+position = Vector2(975, 200)
+script = ExtResource("24_yb1mm")
+kind = 2
+label = "지하 묘소"
+run = "a_crypt"
+face = 1
+
+[node name="Front" type="Node2D" parent="."]
+z_index = 50
+
+[node name="Fog" type="Node2D" parent="."]
+position = Vector2(0, 130)
+script = ExtResource("25_3ojse")
+height = 80.0
+color = Color(0.6039216, 0.5882353, 0.6509804, 0.1)
+
+[node name="Fire" type="Node2D" parent="."]
+position = Vector2(780, 196)
+script = ExtResource("26_26thf")
+small = true
+
+[node name="Ash" type="CPUParticles2D" parent="."]
+z_index = 60
+position = Vector2(500, 135)
+amount = 177
+lifetime = 14.0
+preprocess = 14.0
+emission_shape = 3
+emission_rect_extents = Vector2(520, 145)
+direction = Vector2(-0.1, 1)
+spread = 12.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 8.0
+initial_velocity_max = 18.0
+scale_amount_min = 0.9
+scale_amount_max = 1.7
+color_ramp = SubResource("Gradient_y63r5")
+color_initial_ramp = SubResource("Gradient_5avh6")

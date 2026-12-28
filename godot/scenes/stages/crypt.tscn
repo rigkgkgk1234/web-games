@@ -1,0 +1,72 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/stage.gd" id="1_p2eru"]
+[ext_resource type="Texture2D" path="res://assets/bg/crypt/layer0.png" id="2_7nyx1"]
+[ext_resource type="Texture2D" path="res://assets/bg/crypt/chains1.png" id="3_uy6lb"]
+[ext_resource type="Texture2D" path="res://assets/bg/crypt/sarcophagus1.png" id="4_bacwl"]
+[ext_resource type="Texture2D" path="res://assets/bg/crypt/candle1.png" id="5_i2bkm"]
+[ext_resource type="Script" path="res://scripts/world/lamp_light.gd" id="6_ceh20"]
+[ext_resource type="Texture2D" path="res://assets/bg/crypt/sarcophagus2.png" id="7_ypvjx"]
+[ext_resource type="Texture2D" path="res://assets/bg/crypt/chains2.png" id="8_aod4q"]
+
+[node name="crypt" type="Node2D"]
+script = ExtResource("1_p2eru")
+place = "수도원 지하 묘소"
+music = "res://assets/audio/music/grey.ogg"
+dark = 0.7
+
+[node name="Dark" type="CanvasModulate" parent="."]
+
+[node name="Layers" type="Node2D" parent="."]
+
+[node name="Layer0" type="Parallax2D" parent="Layers"]
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer0"]
+texture = ExtResource("2_7nyx1")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Props" type="Node2D" parent="."]
+
+[node name="Chains1" type="Sprite2D" parent="Props"]
+position = Vector2(59, 0)
+texture = ExtResource("3_uy6lb")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Sarcophagus1" type="Sprite2D" parent="Props"]
+position = Vector2(154, 180)
+texture = ExtResource("4_bacwl")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Candle1" type="Sprite2D" parent="Props"]
+position = Vector2(249, 190)
+texture = ExtResource("5_i2bkm")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Light1" type="PointLight2D" parent="Props/Candle1"]
+position = Vector2(1, 0)
+texture_scale = 0.5625
+script = ExtResource("6_ceh20")
+radius = 36.0
+glow_color = Color(1, 0.72156864, 0.3764706, 1)
+flicker = 0.15
+
+[node name="Sarcophagus2" type="Sprite2D" parent="Props"]
+position = Vector2(294, 180)
+texture = ExtResource("7_ypvjx")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Chains2" type="Sprite2D" parent="Props"]
+position = Vector2(399, 0)
+texture = ExtResource("8_aod4q")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Hotspots" type="Node2D" parent="."]
+
+[node name="Front" type="Node2D" parent="."]
+z_index = 50

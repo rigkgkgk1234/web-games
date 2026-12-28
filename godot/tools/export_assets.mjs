@@ -16,15 +16,15 @@ const OUT = path.join(HERE, '..'), ROOT = path.join(OUT, '..');
 const FORCE = process.argv.includes('--force');
 
 // 지금까지 옮긴 장에 나오는 것만. 다음 장을 옮길 때는 여기에 더합니다.
-const CHAPTERS = ['ch0', 'ch1', 'ch2'];
-const SCENES = ['title', 'dock', 'village', 'village_dawn', 'wood', 'wood_ruin', 'camp', 'riverroad', 'saltford', 'chapel', 'clinic', 'warehouse', 'pier', 'manor'];
+const CHAPTERS = ['ch0', 'ch1', 'ch2', 'ch3'];
+const SCENES = ['title', 'dock', 'village', 'village_dawn', 'wood', 'wood_ruin', 'camp', 'riverroad', 'saltford', 'chapel', 'clinic', 'warehouse', 'pier', 'manor', 'pass', 'abbey', 'crypt'];
 const LOOKS = ['ian', 'mira0', 'mira', 'bran', 'corwin', 'eda', 'tobi', 'godwin', 'smith', 'villager_f', 'villager_m', 'serin', 'sol', 'rebel', 'archer',
-  'petro', 'ilsa', 'fin', 'hamel', 'guard', 'merc', 'physician'];
+  'petro', 'ilsa', 'fin', 'hamel', 'guard', 'merc', 'physician', 'kas', 'oren', 'isak'];
 const ASHED = ['ian', 'mira0', 'mira', 'bran', 'corwin', 'serin']; // 전투에서 재가 묻는 동료
-const GHOSTS = ['sol', 'hamel']; // 재그림자가 된 사람 (kind=ghost)
-const MONSTERS = ['shade', 'shade_big', 'shade_girl', 'hound'];
+const GHOSTS = ['sol', 'hamel', 'oren', 'isak']; // 재그림자가 된 사람 (kind=ghost)
+const MONSTERS = ['shade', 'shade_big', 'shade_girl', 'hound', 'bound'];
 const EXPRS = ['neutral', 'soft', 'smile', 'sad', 'angry', 'surprised', 'hurt', 'serious', 'cry', 'smirk', 'flustered'];
-const MUSIC = { title: 128, night: 64, tension: 64, battle: 128, boss: 64, sad: 128, wood: 64, camp: 64, calm: 64 }; // 한 바퀴(16분음표)
+const MUSIC = { title: 128, night: 64, tension: 64, battle: 128, boss: 64, sad: 128, wood: 64, camp: 64, calm: 64, grey: 64 }; // 한 바퀴(16분음표)
 const AMB = ['water', 'wind', 'fire'];
 const SFX = ['step', 'whoosh', 'bell', 'tick', 'click', 'confirm', 'cancel', 'deny', 'choice', 'trustUp', 'trustDown', 'item', 'card', 'page', 'hit', 'crit',
   'slash', 'heal', 'light', 'lightUp', 'lampFire', 'ashBurst', 'ash', 'guard', 'stun', 'death', 'miss', 'victory', 'defeat', 'boom', 'move', 'xp', 'levelUp', 'name', 'lamp'];

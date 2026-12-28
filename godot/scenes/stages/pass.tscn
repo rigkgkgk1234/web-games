@@ -1,0 +1,125 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/stage.gd" id="1_mvxmt"]
+[ext_resource type="Texture2D" path="res://assets/bg/pass/layer0.png" id="2_3wbf0"]
+[ext_resource type="Texture2D" path="res://assets/bg/pass/layer1.png" id="3_os71g"]
+[ext_resource type="Texture2D" path="res://assets/bg/pass/layer2.png" id="4_evpjx"]
+[ext_resource type="Texture2D" path="res://assets/bg/pass/layer3.png" id="5_ex5ne"]
+[ext_resource type="Texture2D" path="res://assets/bg/pass/rocks1.png" id="6_2ljq1"]
+[ext_resource type="Texture2D" path="res://assets/bg/pass/tree1.png" id="7_6f0qh"]
+[ext_resource type="Texture2D" path="res://assets/bg/pass/grave1.png" id="8_aovrt"]
+[ext_resource type="Texture2D" path="res://assets/bg/pass/tree2.png" id="9_smfnw"]
+[ext_resource type="Texture2D" path="res://assets/bg/pass/rocks2.png" id="10_n4syq"]
+[ext_resource type="Texture2D" path="res://assets/bg/pass/tree3.png" id="11_fogmv"]
+
+[sub_resource type="Gradient" id="Gradient_i5o24"]
+offsets = PackedFloat32Array(0, 0.08, 0.92, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.85, 1, 1, 1, 0.85, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_djgtb"]
+offsets = PackedFloat32Array(0, 0.5, 0.51, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 0.78431374, 0.8156863, 0.8784314, 1, 0.78431374, 0.8156863, 0.8784314, 1)
+
+[node name="pass" type="Node2D"]
+script = ExtResource("1_mvxmt")
+place = "서리 고개"
+width = 900
+music = "res://assets/audio/music/wood.ogg"
+ambience = "res://assets/audio/amb/wind.ogg"
+dark = 0.05
+
+[node name="Dark" type="CanvasModulate" parent="."]
+
+[node name="Layers" type="Node2D" parent="."]
+
+[node name="Layer0" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer0"]
+texture = ExtResource("2_3wbf0")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer1" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0.08, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer1"]
+texture = ExtResource("3_os71g")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer2" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0.3, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer2"]
+texture = ExtResource("4_evpjx")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer3" type="Parallax2D" parent="Layers"]
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer3"]
+texture = ExtResource("5_ex5ne")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Props" type="Node2D" parent="."]
+
+[node name="Rocks1" type="Sprite2D" parent="Props"]
+position = Vector2(108, 191)
+texture = ExtResource("6_2ljq1")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Tree1" type="Sprite2D" parent="Props"]
+position = Vector2(238, 130)
+texture = ExtResource("7_6f0qh")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Grave1" type="Sprite2D" parent="Props"]
+position = Vector2(395, 181)
+texture = ExtResource("8_aovrt")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Tree2" type="Sprite2D" parent="Props"]
+position = Vector2(532, 110)
+texture = ExtResource("9_smfnw")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Rocks2" type="Sprite2D" parent="Props"]
+position = Vector2(678, 191)
+texture = ExtResource("10_n4syq")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Tree3" type="Sprite2D" parent="Props"]
+position = Vector2(835, 120)
+texture = ExtResource("11_fogmv")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Hotspots" type="Node2D" parent="."]
+
+[node name="Front" type="Node2D" parent="."]
+z_index = 50
+
+[node name="Snow" type="CPUParticles2D" parent="."]
+z_index = 60
+position = Vector2(450, 135)
+amount = 750
+lifetime = 8.0
+preprocess = 8.0
+emission_shape = 3
+emission_rect_extents = Vector2(470, 145)
+direction = Vector2(-0.28, 1)
+spread = 12.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 14.0
+initial_velocity_max = 28.0
+scale_amount_min = 0.9
+scale_amount_max = 2.1
+color_ramp = SubResource("Gradient_i5o24")
+color_initial_ramp = SubResource("Gradient_djgtb")

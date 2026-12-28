@@ -3267,6 +3267,816 @@
     }
    ],
    "cond": []
+  },
+  "pass": {
+   "def": {
+    "id": "pass",
+    "name": "서리 고개",
+    "width": 900,
+    "theme": "mountain",
+    "time": "snow",
+    "weather": "snow",
+    "dark": 0.05,
+    "music": "wood",
+    "amb": "wind",
+    "groundCol": "#c8ccd8",
+    "props": [
+     {
+      "t": "rocks",
+      "x": 120,
+      "col": "#7a7e8a"
+     },
+     {
+      "t": "tree",
+      "kind": "pine",
+      "x": 260,
+      "h": 70,
+      "col": "#2a3438"
+     },
+     {
+      "t": "grave",
+      "x": 400
+     },
+     {
+      "t": "tree",
+      "kind": "pine",
+      "x": 560,
+      "h": 90,
+      "col": "#2a3438"
+     },
+     {
+      "t": "rocks",
+      "x": 700,
+      "col": "#7a7e8a"
+     },
+     {
+      "t": "tree",
+      "kind": "pine",
+      "x": 860,
+      "h": 80,
+      "col": "#2a3438"
+     }
+    ]
+   },
+   "moon": false,
+   "dyn": [],
+   "lights": [],
+   "layers": [
+    {
+     "f": 0,
+     "w": 480,
+     "h": 270,
+     "url": "assets/bg/pass/layer0.png"
+    },
+    {
+     "f": 0.08,
+     "w": 514,
+     "h": 270,
+     "url": "assets/bg/pass/layer1.png"
+    },
+    {
+     "f": 0.3,
+     "w": 606,
+     "h": 270,
+     "url": "assets/bg/pass/layer2.png"
+    },
+    {
+     "f": 1,
+     "w": 900,
+     "h": 270,
+     "url": "assets/bg/pass/layer3.png"
+    }
+   ],
+   "props": [
+    {
+     "t": "rocks",
+     "front": false,
+     "lights": [],
+     "x": 108,
+     "y": 191,
+     "w": 32,
+     "h": 13,
+     "url": "assets/bg/pass/rocks1.png",
+     "name": "rocks1"
+    },
+    {
+     "t": "tree",
+     "front": false,
+     "lights": [],
+     "x": 238,
+     "y": 130,
+     "w": 43,
+     "h": 70,
+     "url": "assets/bg/pass/tree1.png",
+     "name": "tree1"
+    },
+    {
+     "t": "grave",
+     "front": false,
+     "lights": [],
+     "x": 395,
+     "y": 181,
+     "w": 10,
+     "h": 19,
+     "url": "assets/bg/pass/grave1.png",
+     "name": "grave1"
+    },
+    {
+     "t": "tree",
+     "front": false,
+     "lights": [],
+     "x": 532,
+     "y": 110,
+     "w": 56,
+     "h": 90,
+     "url": "assets/bg/pass/tree2.png",
+     "name": "tree2"
+    },
+    {
+     "t": "rocks",
+     "front": false,
+     "lights": [],
+     "x": 678,
+     "y": 191,
+     "w": 20,
+     "h": 13,
+     "url": "assets/bg/pass/rocks2.png",
+     "name": "rocks2"
+    },
+    {
+     "t": "tree",
+     "front": false,
+     "lights": [],
+     "x": 835,
+     "y": 120,
+     "w": 50,
+     "h": 80,
+     "url": "assets/bg/pass/tree3.png",
+     "name": "tree3"
+    }
+   ],
+   "cond": []
+  },
+  "abbey": {
+   "def": {
+    "id": "abbey",
+    "name": "무너진 수도원",
+    "width": 1000,
+    "theme": "ruin",
+    "time": "storm",
+    "wall": "#3a3a44",
+    "floor": "#26242c",
+    "dark": 0.5,
+    "music": "night",
+    "amb": "wind",
+    "grass": false,
+    "weather": "ash",
+    "ruin": {
+     "lo": 112,
+     "hi": 176,
+     "keep": [
+      [
+       70,
+       172,
+       200
+      ],
+      [
+       590,
+       702,
+       200
+      ],
+      [
+       730,
+       832,
+       184
+      ]
+     ],
+     "holes": [
+      [
+       652,
+       22,
+       22,
+       14
+      ],
+      [
+       118,
+       150,
+       6,
+       5
+      ]
+     ],
+     "beams": [
+      [
+       172,
+       24,
+       300,
+       66
+      ],
+      [
+       586,
+       12,
+       452,
+       60
+      ],
+      [
+       832,
+       34,
+       934,
+       92
+      ]
+     ]
+    },
+    "props": [
+     {
+      "t": "rpillar",
+      "x": 40,
+      "h": 200,
+      "left": 0.55,
+      "col": "#4a4856"
+     },
+     {
+      "t": "rubble",
+      "x": 54,
+      "w": 46,
+      "h": 16
+     },
+     {
+      "t": "window",
+      "x": 110,
+      "y": 40,
+      "w": 40,
+      "h": 80,
+      "kind": "stained",
+      "arched": true,
+      "broken": true,
+      "sky": "#20202c"
+     },
+     {
+      "t": "pillar",
+      "x": 200,
+      "h": 200,
+      "col": "#4a4856"
+     },
+     {
+      "t": "ashpile",
+      "x": 150,
+      "w": 44
+     },
+     {
+      "t": "statueT",
+      "x": 280,
+      "lamp": true
+     },
+     {
+      "t": "rpillar",
+      "x": 360,
+      "h": 200,
+      "left": 0.42,
+      "col": "#4a4856"
+     },
+     {
+      "t": "rubble",
+      "x": 374,
+      "w": 40,
+      "h": 12
+     },
+     {
+      "t": "bookshelf",
+      "x": 400,
+      "w": 60,
+      "h": 100
+     },
+     {
+      "t": "ashpile",
+      "x": 478,
+      "w": 40,
+      "h": 5
+     },
+     {
+      "t": "desk",
+      "x": 500
+     },
+     {
+      "t": "bookshelf",
+      "x": 540,
+      "w": 50,
+      "h": 90
+     },
+     {
+      "t": "painting",
+      "x": 620,
+      "y": 66,
+      "girl": true
+     },
+     {
+      "t": "pillar",
+      "x": 700,
+      "h": 200,
+      "col": "#4a4856"
+     },
+     {
+      "t": "fireplace",
+      "x": 780
+     },
+     {
+      "t": "rpillar",
+      "x": 860,
+      "h": 200,
+      "left": 0.3,
+      "col": "#4a4856"
+     },
+     {
+      "t": "rubble",
+      "x": 846,
+      "w": 56,
+      "h": 18
+     },
+     {
+      "t": "stairs",
+      "x": 900,
+      "n": 4,
+      "col": "#3a3844"
+     }
+    ],
+    "objects": [
+     {
+      "id": "a_statue",
+      "kind": "spot",
+      "x": 280,
+      "h": 118,
+      "run": "a_statue",
+      "label": "부서진 성상"
+     },
+     {
+      "id": "a_window",
+      "kind": "spot",
+      "x": 128,
+      "h": 100,
+      "run": "a_window",
+      "label": "깨진 색유리 창"
+     },
+     {
+      "id": "a_shelf",
+      "kind": "spot",
+      "x": 428,
+      "h": 60,
+      "run": "a_shelf",
+      "label": "약초 서가"
+     },
+     {
+      "id": "a_ledger",
+      "kind": "spot",
+      "x": 500,
+      "h": 30,
+      "run": "a_ledger",
+      "label": "책상 위의 장부",
+      "must": true
+     },
+     {
+      "id": "a_journal",
+      "kind": "spot",
+      "x": 560,
+      "h": 60,
+      "run": "a_journal",
+      "label": "서가"
+     },
+     {
+      "id": "a_painting",
+      "kind": "spot",
+      "x": 637,
+      "h": 100,
+      "run": "a_painting",
+      "label": "소녀의 초상"
+     },
+     {
+      "id": "a_mira",
+      "kind": "npc",
+      "look": "mira",
+      "x": 760,
+      "face": -1,
+      "run": "a_mira",
+      "label": "미라"
+     },
+     {
+      "id": "a_rubble",
+      "kind": "spot",
+      "x": 872,
+      "h": 26,
+      "run": "a_rubble",
+      "label": "돌무더기"
+     },
+     {
+      "id": "a_bran",
+      "kind": "npc",
+      "look": "bran",
+      "x": 220,
+      "face": 1,
+      "run": "a_bran",
+      "label": "브란",
+      "when": "bran_state!='left'"
+     },
+     {
+      "id": "a_serin",
+      "kind": "npc",
+      "look": "serin",
+      "x": 340,
+      "face": -1,
+      "run": "a_serin",
+      "label": "세린",
+      "when": "p_serin"
+     },
+     {
+      "id": "a_crypt",
+      "kind": "exit",
+      "x": 975,
+      "label": "지하 묘소",
+      "run": "a_crypt",
+      "dir": 1
+     }
+    ]
+   },
+   "moon": false,
+   "dyn": [
+    {
+     "type": "fog",
+     "y": 130,
+     "h": 80,
+     "col": "#9a96a6",
+     "a": 0.1
+    },
+    {
+     "type": "fire",
+     "x": 780,
+     "y": 196,
+     "small": true
+    }
+   ],
+   "lights": [],
+   "layers": [
+    {
+     "f": 0,
+     "w": 480,
+     "h": 270,
+     "url": "assets/bg/abbey/layer0.png"
+    },
+    {
+     "f": 0.3,
+     "w": 636,
+     "h": 270,
+     "url": "assets/bg/abbey/layer1.png"
+    },
+    {
+     "f": 1,
+     "w": 1000,
+     "h": 270,
+     "url": "assets/bg/abbey/layer2.png"
+    }
+   ],
+   "props": [
+    {
+     "t": "rpillar",
+     "front": false,
+     "lights": [],
+     "x": 29,
+     "y": 90,
+     "w": 22,
+     "h": 110,
+     "url": "assets/bg/abbey/rpillar1.png",
+     "name": "rpillar1"
+    },
+    {
+     "t": "rubble",
+     "front": false,
+     "lights": [],
+     "x": 30,
+     "y": 188,
+     "w": 53,
+     "h": 17,
+     "url": "assets/bg/abbey/rubble1.png",
+     "name": "rubble1"
+    },
+    {
+     "t": "window",
+     "front": false,
+     "lights": [
+      {
+       "x": 130,
+       "y": 80,
+       "r": 70,
+       "col": "#c8a0e0",
+       "fl": 0.02
+      }
+     ],
+     "x": 107,
+     "y": 27,
+     "w": 46,
+     "h": 96,
+     "url": "assets/bg/abbey/window1.png",
+     "name": "window1"
+    },
+    {
+     "t": "pillar",
+     "front": false,
+     "lights": [],
+     "x": 189,
+     "y": 0,
+     "w": 22,
+     "h": 200,
+     "url": "assets/bg/abbey/pillar1.png",
+     "name": "pillar1"
+    },
+    {
+     "t": "ashpile",
+     "front": false,
+     "lights": [],
+     "x": 128,
+     "y": 194,
+     "w": 45,
+     "h": 13,
+     "url": "assets/bg/abbey/ashpile1.png",
+     "name": "ashpile1"
+    },
+    {
+     "t": "statueT",
+     "front": false,
+     "lights": [],
+     "x": 237,
+     "y": 89,
+     "w": 88,
+     "h": 111,
+     "url": "assets/bg/abbey/statueT1.png",
+     "name": "statueT1"
+    },
+    {
+     "t": "rpillar",
+     "front": false,
+     "lights": [],
+     "x": 349,
+     "y": 118,
+     "w": 22,
+     "h": 82,
+     "url": "assets/bg/abbey/rpillar2.png",
+     "name": "rpillar2"
+    },
+    {
+     "t": "rubble",
+     "front": false,
+     "lights": [],
+     "x": 348,
+     "y": 190,
+     "w": 52,
+     "h": 14,
+     "url": "assets/bg/abbey/rubble2.png",
+     "name": "rubble2"
+    },
+    {
+     "t": "bookshelf",
+     "front": false,
+     "lights": [],
+     "x": 400,
+     "y": 100,
+     "w": 60,
+     "h": 101,
+     "url": "assets/bg/abbey/bookshelf1.png",
+     "name": "bookshelf1"
+    },
+    {
+     "t": "ashpile",
+     "front": false,
+     "lights": [],
+     "x": 458,
+     "y": 195,
+     "w": 40,
+     "h": 11,
+     "url": "assets/bg/abbey/ashpile2.png",
+     "name": "ashpile2"
+    },
+    {
+     "t": "desk",
+     "front": false,
+     "lights": [
+      {
+       "x": 514,
+       "y": 172,
+       "r": 36,
+       "col": "#ffb860",
+       "fl": 0.15
+      }
+     ],
+     "x": 478,
+     "y": 172,
+     "w": 44,
+     "h": 28,
+     "url": "assets/bg/abbey/desk1.png",
+     "name": "desk1"
+    },
+    {
+     "t": "bookshelf",
+     "front": false,
+     "lights": [],
+     "x": 540,
+     "y": 110,
+     "w": 50,
+     "h": 90,
+     "url": "assets/bg/abbey/bookshelf2.png",
+     "name": "bookshelf2"
+    },
+    {
+     "t": "painting",
+     "front": false,
+     "lights": [],
+     "x": 617,
+     "y": 63,
+     "w": 40,
+     "h": 48,
+     "url": "assets/bg/abbey/painting1.png",
+     "name": "painting1"
+    },
+    {
+     "t": "pillar",
+     "front": false,
+     "lights": [],
+     "x": 689,
+     "y": 0,
+     "w": 22,
+     "h": 200,
+     "url": "assets/bg/abbey/pillar2.png",
+     "name": "pillar2"
+    },
+    {
+     "t": "fireplace",
+     "front": false,
+     "lights": [
+      {
+       "x": 780,
+       "y": 188,
+       "r": 120,
+       "col": "#ff9040",
+       "fl": 0.18,
+       "id": "fire"
+      }
+     ],
+     "x": 752,
+     "y": 150,
+     "w": 57,
+     "h": 50,
+     "url": "assets/bg/abbey/fireplace1.png",
+     "name": "fireplace1"
+    },
+    {
+     "t": "rpillar",
+     "front": false,
+     "lights": [],
+     "x": 849,
+     "y": 141,
+     "w": 22,
+     "h": 59,
+     "url": "assets/bg/abbey/rpillar3.png",
+     "name": "rpillar3"
+    },
+    {
+     "t": "rubble",
+     "front": false,
+     "lights": [],
+     "x": 818,
+     "y": 185,
+     "w": 58,
+     "h": 20,
+     "url": "assets/bg/abbey/rubble3.png",
+     "name": "rubble3"
+    },
+    {
+     "t": "stairs",
+     "front": false,
+     "lights": [],
+     "x": 900,
+     "y": 176,
+     "w": 60,
+     "h": 24,
+     "url": "assets/bg/abbey/stairs1.png",
+     "name": "stairs1"
+    }
+   ],
+   "cond": []
+  },
+  "crypt": {
+   "def": {
+    "id": "crypt",
+    "name": "수도원 지하 묘소",
+    "width": 480,
+    "theme": "interior",
+    "time": "night",
+    "wallKind": "stone",
+    "wall": "#2a2a32",
+    "floor": "#1a1a20",
+    "dark": 0.7,
+    "music": "grey",
+    "grass": false,
+    "props": [
+     {
+      "t": "chains",
+      "x": 60,
+      "n": 3,
+      "h": 90
+     },
+     {
+      "t": "sarcophagus",
+      "x": 180
+     },
+     {
+      "t": "candle",
+      "x": 250,
+      "y": 198
+     },
+     {
+      "t": "sarcophagus",
+      "x": 320
+     },
+     {
+      "t": "chains",
+      "x": 400,
+      "n": 2,
+      "h": 70
+     }
+    ]
+   },
+   "moon": true,
+   "dyn": [],
+   "lights": [],
+   "layers": [
+    {
+     "f": 1,
+     "w": 480,
+     "h": 270,
+     "url": "assets/bg/crypt/layer0.png"
+    }
+   ],
+   "props": [
+    {
+     "t": "chains",
+     "front": false,
+     "lights": [],
+     "x": 59,
+     "y": 0,
+     "w": 32,
+     "h": 89,
+     "url": "assets/bg/crypt/chains1.png",
+     "name": "chains1"
+    },
+    {
+     "t": "sarcophagus",
+     "front": false,
+     "lights": [],
+     "x": 154,
+     "y": 180,
+     "w": 52,
+     "h": 20,
+     "url": "assets/bg/crypt/sarcophagus1.png",
+     "name": "sarcophagus1"
+    },
+    {
+     "t": "candle",
+     "front": false,
+     "lights": [
+      {
+       "x": 250,
+       "y": 190,
+       "r": 36,
+       "col": "#ffb860",
+       "fl": 0.15
+      }
+     ],
+     "x": 249,
+     "y": 190,
+     "w": 3,
+     "h": 8,
+     "url": "assets/bg/crypt/candle1.png",
+     "name": "candle1"
+    },
+    {
+     "t": "sarcophagus",
+     "front": false,
+     "lights": [],
+     "x": 294,
+     "y": 180,
+     "w": 52,
+     "h": 20,
+     "url": "assets/bg/crypt/sarcophagus2.png",
+     "name": "sarcophagus2"
+    },
+    {
+     "t": "chains",
+     "front": false,
+     "lights": [],
+     "x": 399,
+     "y": 0,
+     "w": 18,
+     "h": 71,
+     "url": "assets/bg/crypt/chains2.png",
+     "name": "chains2"
+    }
+   ],
+   "cond": []
   }
  },
  "poses": [
@@ -3513,11 +4323,31 @@
    "top": 39,
    "theme": "#7a9ab0",
    "ash": 0
+  },
+  "kas": {
+   "light": {},
+   "top": 40,
+   "theme": "#a03a30",
+   "ash": 0
+  },
+  "oren": {
+   "light": {},
+   "top": 37,
+   "theme": "#a8b8d8",
+   "ash": 0
+  },
+  "isak": {
+   "light": {},
+   "top": 38,
+   "theme": "#a8b8d8",
+   "ash": 0
   }
  },
  "ghosts": [
   "sol",
-  "hamel"
+  "hamel",
+  "oren",
+  "isak"
  ],
  "mons": {
   "shade": {
@@ -3563,6 +4393,17 @@
     11
    ],
    "top": 28
+  },
+  "bound": {
+   "w": 72,
+   "h": 70,
+   "ax": 36,
+   "foot": 64,
+   "eye": [
+    37,
+    16
+   ],
+   "top": 57
   }
  }
 }

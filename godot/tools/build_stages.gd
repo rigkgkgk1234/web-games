@@ -152,37 +152,41 @@ func _stage(id: String, s: Dictionary) -> void:
 		h.pose = o.get("pose", "")
 		h.verb_text = o.get("verb", "")
 		_add(S, spots, h, o.id)
-	if s.def.get("weather", "") == "ash":
-		_ash(S)
+	if s.def.get("weather", "") in ["ash", "snow"]:
+		_weather(S, s.def.weather == "snow")
 	var ps := PackedScene.new()
 	ps.pack(S)
 	_save(ps, "res://scenes/stages/%s.tscn" % id)
 	S.free()
 
 
-# 내리는 재
-func _ash(S: Node2D) -> void:
+# 내리는 재 · 눈
+func _weather(S: Node2D, snow: bool) -> void:
 	var a := CPUParticles2D.new()
 	a.z_index = 60
 	a.position = Vector2(S.width / 2.0, 135)
 	a.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 	a.emission_rect_extents = Vector2(S.width / 2.0 + 20, 145)
-	a.amount = int(S.width / 480.0 * 85)
-	a.lifetime = 14
-	a.preprocess = 14
-	a.direction = Vector2(-0.1, 1)
+	a.amount = int(S.width / 480.0 * (400 if snow else 85))
+	a.lifetime = 8 if snow else 14
+	a.preprocess = a.lifetime
+	a.direction = Vector2(-0.28 if snow else -0.1, 1)
 	a.spread = 12
 	a.gravity = Vector2.ZERO
-	a.initial_velocity_min = 8
-	a.initial_velocity_max = 18
+	a.initial_velocity_min = 14 if snow else 8
+	a.initial_velocity_max = 28 if snow else 18
 	a.scale_amount_min = 0.9
-	a.scale_amount_max = 1.7
+	a.scale_amount_max = 2.1 if snow else 1.7
 	var g := Gradient.new()
 	g.offsets = [0.0, 0.7, 0.71, 1.0]
-	g.colors = [Color("7a7680"), Color("7a7680"), Color("c8c4c8"), Color("c8c4c8")]
+	if snow:
+		g.offsets = [0.0, 0.5, 0.51, 1.0]
+		g.colors = [Color("ffffff"), Color("ffffff"), Color("c8d0e0"), Color("c8d0e0")]
+	else:
+		g.colors = [Color("7a7680"), Color("7a7680"), Color("c8c4c8"), Color("c8c4c8")]
 	a.color_initial_ramp = g
 	var fade := Gradient.new()
 	fade.offsets = [0.0, 0.08, 0.92, 1.0]
 	fade.colors = [Color(1, 1, 1, 0), Color(1, 1, 1, 0.85), Color(1, 1, 1, 0.85), Color(1, 1, 1, 0)]
 	a.color_ramp = fade
-	_add(S, S, a, "Ash")
+	_add(S, S, a, "Snow" if snow else "Ash")

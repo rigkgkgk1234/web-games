@@ -30,7 +30,7 @@ func _shade() -> void:
 		return
 	var m := get_node_or_null("Dark") as CanvasModulate
 	if m:
-		m.color = Color(1 - dark, 1 - dark, 1 - dark * 0.96)
+		m.color = Color(1 - dark, 1 - dark, 1 - dark)
 	for l in find_children("*", "PointLight2D", true, false):
 		if l is LampLight:
 			l.set_dark(dark)

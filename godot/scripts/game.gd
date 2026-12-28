@@ -2,8 +2,8 @@ class_name Game
 extends Control
 ## 게임 진행: 대본 실행기의 host, 장면 전환, 저장, 타이틀 · 메뉴
 
-const STORY := ["ch0", "ch1", "ch2", "ch2_end"]
-const TITLES := [["서장", "재가 내리는 밤"], ["1장", "잿빛 숲"], ["2장", "소금 나루"]]
+const STORY := ["ch0", "ch1", "ch2", "ch3", "ch3_end"]
+const TITLES := [["서장", "재가 내리는 밤"], ["1장", "잿빛 숲"], ["2장", "소금 나루"], ["3장", "무너진 수도원"]]
 const TUTORIAL := {
 	"explore": ["돌아다니기", "가고 싶은 곳을 누르거나 키보드 ← → (A · D)로 걷습니다.\n\n사람이나 물건 가까이 가면 *대화 · 조사* 이름표가 나타납니다. 이름표를 누르거나 E · Space 로 말을 걸고 살펴봅니다.\n\n표시가 없는 사람과 물건도 많으니 구석구석 다가가 보세요. 무엇을 알아냈는지에 따라 *이야기가 달라집니다.*\n\n땅 위의 깜박이는 화살표는 다른 곳으로 가는 길입니다. *어떤 일은 다시 돌아올 수 없습니다.*"],
 	"choice": ["선택", "이 이야기의 선택은 되돌릴 수 없습니다. 누군가는 당신의 선택을 *기억*합니다.\n\n메뉴의 *여정의 기록*에서 동료들의 마음과 지금까지의 선택을 볼 수 있습니다."],
@@ -580,6 +580,8 @@ func _relation(id: String) -> String:
 			"released" when "serin" not in State.party and not State.val("serin_joined"):
 				return "숲에서 풀려나 사라졌다. 어디선가 지켜보고 있을지도 모른다."
 		return "이안 일행을 동료라 부른다. 웃는 얼굴이 늘었다." if v >= 7 else "여전히 날이 서 있지만, 이안 일행과 함께 걷는다." if v >= 4 else "경계를 풀지 않는다. 언제든 칼을 뽑을 수 있다." if v >= 2 else "이안 일행을 원수로 여긴다."
+	if str(State.val("bran_state")) == "left":
+		return "이안과 다른 길을 택했다. 기사단의 맹세를 지키러 떠났다."
 	return "이안을 다시 전우로 여긴다. 등을 맡길 수 있다." if v >= 8 else "팔 년 전의 일을 묻어 두기로 한 듯하다." if v >= 5 else "이안을 지켜보고 있다. 아직 판단을 미뤘다." if v >= 3 else "이안을 탈영병으로만 본다."
 
 
@@ -591,6 +593,14 @@ func _journal_into(box: Control) -> void:
 			line.call("%s — %s" % [DB.d.trust[id], _relation(id)])
 	if State.chapter >= 1:
 		line.call("코윈 — " + ("소금 나루의 등불이 되었다." if State.val("corwin_dead") else "숲에서 입은 상처가 깊다." if State.val("corwin_wounded") and not State.val("corwin_healed") else "대장을 따르는 젊은 기사. 아직 살아 있다."))
+	if State.val("godwin_exposed"):
+		line.call("고드윈 — 제비뽑기를 속인 일이 마을에 알려졌다.")
+	elif State.val("godwin_owes"):
+		line.call("고드윈 — 이안에게 약점을 잡혔다. 기사 휘장을 내주었다.")
+	if State.val("kas_ally"):
+		line.call("카스 — 이안 일행과 손을 잡았다. 그 계획이 무엇이든 이제 한배를 탔다.")
+	elif State.val("kas_hostile"):
+		line.call("카스 — 재의 손은 이제 이안 일행을 노린다.")
 	line.call("\n기술 · 파티 레벨 %d" % State.lv, DB.AMBER)
 	for id in State.party:
 		line.call("%s — %s" % [DB.d.heroes[id].name, " · ".join(BattleCore.skills_of(id, State.chapter, State.picks).map(LevelUp.name_of) + BattleCore.picks_of(id, State.picks).filter(LevelUp.is_trait).map(LevelUp.name_of))])

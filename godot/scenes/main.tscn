@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scripts/game.gd" id="game"]
 [ext_resource type="Script" path="res://scripts/world/world.gd" id="world"]
@@ -13,6 +13,9 @@
 [ext_resource type="FontFile" path="res://assets/fonts/Galmuri11.woff" id="font"]
 [ext_resource type="FontFile" path="res://assets/fonts/Galmuri11-Bold.woff" id="bold"]
 [ext_resource type="FontFile" path="res://assets/fonts/Galmuri9.woff" id="small"]
+
+[sub_resource type="CanvasItemMaterial" id="add"]
+blend_mode = 1
 
 [sub_resource type="StyleBoxFlat" id="face"]
 content_margin_left = 2.0
@@ -68,6 +71,15 @@ script = ExtResource("fx")
 
 [node name="Camera" type="Camera2D" parent="View/Viewport/World"]
 anchor_mode = 0
+
+[node name="Night" type="CanvasLayer" parent="View/Viewport/World"]
+
+[node name="Tint" type="ColorRect" parent="View/Viewport/World/Night"]
+material = SubResource("add")
+offset_right = 480.0
+offset_bottom = 270.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
 
 [node name="Marks" type="Control" parent="."]
 unique_name_in_owner = true
