@@ -140,6 +140,9 @@ func _fight(tries: int) -> String:
 	await ui.fade(true, 0.35)
 	if tok != token:
 		return "cancelled"
+	await ui.settle()
+	if tok != token:
+		return "cancelled"
 	ui.hide_dialog()
 	game.explore.active = false
 	game._hud(false)
@@ -207,11 +210,15 @@ func _fight(tries: int) -> String:
 			a.fade = 2.4
 			_slide(a, a.position.x - 34, 0.45)
 			await _wait(0.07)
+			if tok != token:
+				return "cancelled"
 		await _wait(0.6)
 		if tok != token:
 			return "cancelled"
 	if def.has("tutorial"):
 		await game.tutorial(def.tutorial, TUT[def.tutorial])
+		if tok != token:
+			return "cancelled"
 	await _play(B.pending_say)
 	while B.outcome == "" and not _skip:
 		if tok != token:
@@ -619,7 +626,7 @@ func _set_ash(u: BattleCore.Unit, n: int) -> void:
 	if n > old:   # 머리 위에서 부스러기가 내려앉은 뒤에 묻음
 		world.fx.ash_fall(a.position.x, _head_y(u))
 		await _wait(0.75)
-		if not is_instance_valid(a) or not active or _vis[u].ash != n:
+		if not is_instance_valid(a) or not active or not _vis.has(u) or _vis[u].ash != n:
 			return
 	a.set_ash(k)
 

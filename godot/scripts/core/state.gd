@@ -30,32 +30,89 @@ var names_seen := {} # 엔딩까지 가며 한 번이라도 들은 이름
 
 func _ready() -> void:
 	reset()
-	if FileAccess.file_exists(SAVE):
-		var j = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
+	for path in [SAVE, SAVE + ".bak"]:   # 저장 파일이 망가졌으면 그 앞의 것
+		var j = _parse(path)
 		if j is Dictionary:
-			settings.merge(j.get("settings", {}), true)
-			read = j.get("read", {})
-			seen = j.get("seen", {})
-			auto = j.get("auto")
-			chapters = j.get("chapters", {})
-			var old = j.get("chapter_auto")   # 예전 저장: 지금 장의 처음만 있음
-			if old and chapters.is_empty():
+			var old = _dict(j, "settings")
+			for k in DEFAULTS:
+				if _same(old.get(k), DEFAULTS[k]):
+					settings[k] = old[k]
+			settings.speed = clampi(int(settings.speed), 0, 3)
+			if settings.diff not in ["story", "normal", "hard"]:
+				settings.diff = DEFAULTS.diff
+			read = _dict(j, "read")
+			seen = _dict(j, "seen")
+			auto = j.get("auto") if _point_ok(j.get("auto")) else null
+			chapters = _points(_dict(j, "chapters"), 0, 5)
+			old = j.get("chapter_auto")   # 예전 저장: 지금 장의 처음만 있음
+			if _point_ok(old) and chapters.is_empty():
 				chapters[str(int(old.state.chapter))] = old
-			slots = j.get("slots", {})
-			endings = j.get("endings", {})
-			names_seen = j.get("names_seen", {})
+			slots = _points(_dict(j, "slots"), 1, 5)
+			endings = _dict(j, "endings")
+			names_seen = _dict(j, "names_seen")
 			# 예전 저장에는 이긴 기록이 없으므로, 그 전투 뒤에 나오는 것을 보았는지로 앎
 			var past: bool = seen.has("timed") or read.keys().any(func(k): return k.begins_with("ch1"))
 			if past or seen.has("mira"):
 				seen.won_tut1 = 1
 			if past:
 				seen.won_tut2 = 1
+			break
 
 
+# ───── 망가진 값 거르기: 이상한 것만 버리고 나머지는 살림 ─────
+func _same(a: Variant, b: Variant) -> bool:
+	return typeof(a) == typeof(b) or a is float and b is int
+
+
+func _dict(j: Dictionary, k: String) -> Dictionary:
+	return j[k] if j.get(k) is Dictionary else {}
+
+
+func _points(d: Dictionary, lo: int, hi: int) -> Dictionary:
+	var out := {}
+	for k: String in d:
+		if k.is_valid_int() and int(k) >= lo and int(k) <= hi and _point_ok(d[k]):
+			out[k] = d[k]
+	return out
+
+
+## 이어할 수 있는 지점인지 (없는 장소 · 동료 · 레벨이 들어 있으면 버림)
+func _point_ok(p: Variant) -> bool:
+	if not p is Dictionary or not p.get("state") is Dictionary:
+		return false
+	var s: Dictionary = p.state
+	var now := snapshot()
+	for k in now:
+		if s.has(k) and not _same(s[k], now[k]):
+			return false
+	if not s.get("party", party).all(func(id): return DB.d.heroes.has(id)):
+		return false
+	if int(s.get("chapter", 0)) not in range(6) or int(s.get("lv", 1)) not in range(1, max_lv() + 1):
+		return false
+	if p.get("kind") == "explore":
+		return p.get("x") is float and p.get("face") is float and p.get("stage") is String and ResourceLoader.exists("res://scenes/stages/%s.tscn" % p.stage)
+	return p.get("pos") is Array and not p.pos.is_empty() and p.get("at") is String and p.pos.all(func(f): return f is Dictionary and f.get("b") is String and f.get("i") is float)
+
+
+func _parse(path: String) -> Variant:
+	var json := JSON.new()
+	if FileAccess.file_exists(path) and json.parse(FileAccess.get_file_as_string(path)) == OK:
+		return json.data
+	return null
+
+
+## 쓰는 도중에 꺼져도 저장이 날아가지 않게: 옆에 다 쓴 다음 바꿔 넣고, 앞의 것은 .bak 으로 남김
 func write() -> void:
-	var f := FileAccess.open(SAVE, FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify({"settings": settings, "read": read, "seen": seen, "auto": auto, "chapters": chapters, "slots": slots, "endings": endings, "names_seen": names_seen}))
+	var f := FileAccess.open(SAVE + ".tmp", FileAccess.WRITE)
+	if f == null:
+		return
+	var ok := f.store_string(JSON.stringify({"settings": settings, "read": read, "seen": seen, "auto": auto, "chapters": chapters, "slots": slots, "endings": endings, "names_seen": names_seen}))
+	f.close()
+	if ok:
+		var d := DirAccess.open("user://")
+		if d.file_exists(SAVE):
+			d.rename(SAVE, SAVE + ".bak")
+		d.rename(SAVE + ".tmp", SAVE)
 
 
 func reset() -> void:

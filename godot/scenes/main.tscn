@@ -615,7 +615,7 @@ unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"SlimButton"
-text = "닫기  ✕"
+text = "닫기  ×"
 
 [node name="ModalScroll" type="ScrollContainer" parent="UI/Modal/Center/Window/V"]
 unique_name_in_owner = true

@@ -24,6 +24,7 @@ var _mark_t := 0.0
 func enter(id: String, x: float, face: int) -> void:
 	var w := game.world
 	w.load_stage(id, x - DB.VIEW.x / 2)
+	x = clampf(x, 0, w.stage.width)
 	var P := w.spawn("ian", "ian", x, face)
 	P.z_index = 10
 	start_trail()

@@ -16,6 +16,7 @@ var running := false
 var black := false        # 화면이 가려져 있음 (다음 대사에서 밝아짐)
 var on_title := true
 var loading := false
+var ending := false       # 엔딩 화면 (메뉴 · 저장을 열지 않음)
 var resume := {}          # 저장할 지점
 var _saved_at := -10000
 var _auto_at := 0.0       # 마지막으로 자동 저장한 플레이 시간
@@ -78,7 +79,8 @@ func _notification(what: int) -> void:
 		if ui.note_box.visible:
 			ui.close_note()
 		elif ui.modal.visible:
-			ui.answered.emit(null)
+			if ui.get_node("%Close").visible:
+				ui.answered.emit(null)
 		elif on_title:
 			get_tree().quit()
 		else:
@@ -161,6 +163,13 @@ func run_script(label: String, pos: Array = []) -> void:
 			autosave()
 
 
+## 하던 이야기와 전투를 더 진행하지 않게 끊음 (화면은 그대로 두고, 가린 뒤 _cancel 로 치움)
+func _stop() -> void:
+	loading = true
+	vm.cancel()
+	battle.token += 1
+
+
 func _cancel() -> void:
 	vm.cancel()
 	battle.cancel()
@@ -177,6 +186,7 @@ func _reset_view() -> void:
 	explore.active = false
 	ui.hide_dialog()
 	ui.get_node("%Choices").hide()
+	ui.get_node("%Card").hide()
 	_hud(false)
 	world.clear_actors()
 
@@ -195,15 +205,20 @@ func _counter() -> void:
 	ui.get_node("%Counter").visible = s != "" and explore.active and not battle.active
 
 
-func _visible() -> void:
+## 화면을 밝히고, 메뉴가 열려 있으면 닫힐 때까지 기다림. 그동안 끊기지 않았으면 true
+func _visible() -> bool:
+	var g := vm.gen
 	if black:
 		black = false
 		await ui.fade(false, 0.5)
+	await ui.settle()
+	return g == vm.gen
 
 
 # ───── 대본 실행기의 host ─────
 func say(n: Dictionary) -> void:
-	await _visible()
+	if not await _visible():
+		return
 	_mark(n)
 	if State.playtime - _auto_at > 60:
 		autosave()
@@ -211,20 +226,25 @@ func say(n: Dictionary) -> void:
 
 
 func note(n: Dictionary) -> void:
-	await _visible()
+	if not await _visible():
+		return
 	ui.hide_dialog()
 	_mark(n)
 	await ui.note(n.title, n.text)
 
 
 func choose(n: Dictionary, opts: Array) -> int:
-	var g := vm.gen
-	await _visible()
-	if g != vm.gen:
+	if not await _visible():
 		return -1
 	_mark(n)
 	autosave()
-	return await ui.choose(n.prompt, opts, n.timed)
+	for o in opts:   # 예전에 골라 본 것은 조금 흐리게
+		o.seen = State.read.has("%s/%d" % [n.at, o.k])
+	var g := vm.gen
+	var k := await ui.choose(n.prompt, opts, n.timed)
+	if g == vm.gen:
+		State.read["%s/%d" % [n.at, k]] = 1
+	return k
 
 
 func toast(kind: String, id: String, n: int) -> void:
@@ -240,9 +260,7 @@ func look_changed(id: String) -> void:
 func party_changed(added: Array) -> void:
 	explore.place_followers(false)
 	if State.pending_heroes(added):
-		var g := vm.gen
-		await _visible()
-		if g == vm.gen:
+		if await _visible():
 			ui.hide_dialog()
 			await LevelUp.join(ui, State.pending_heroes(added))
 
@@ -259,6 +277,7 @@ func chapter(n: int, lv0 := State.lv) -> void:
 	black = true
 	var g := vm.gen
 	await ui.card(TITLES[n][0], TITLES[n][1], 3.4)
+	await ui.settle()
 	if g == vm.gen and State.lv > lv0:
 		await LevelUp.grow(ui, lv0)
 
@@ -269,7 +288,8 @@ func checkpoint() -> void:
 
 
 func battle_begin(id: String, n: Dictionary) -> String:
-	await _visible()
+	if not await _visible():
+		return "cancelled"
 	_mark(n)
 	ui.hide_dialog()
 	return await battle.run(id)
@@ -408,8 +428,9 @@ func cmd(n: Dictionary) -> void:
 func tutorial(id: String, t: Array) -> void:
 	if State.seen.has(id):
 		return
+	if not await _visible():
+		return
 	State.seen[id] = 1
-	await _visible()
 	ui.hide_dialog()
 	await ui.note(t[0], t[1])
 
@@ -496,7 +517,7 @@ func _valid(pos: Array, at: String) -> bool:
 
 
 func load_point(d: Dictionary) -> void:
-	loading = true
+	_stop()
 	await ui.fade(true, 0.5)
 	_cancel()
 	_reset_view()
@@ -518,7 +539,8 @@ func load_point(d: Dictionary) -> void:
 	for f in pos:
 		f.i = int(f.i)
 	if not _valid(pos, d.at):
-		run_script(str(pos[0].b).get_slice("#", 0))   # 대본이 바뀌었으면 그 장면의 처음부터
+		var b := str(pos[0].b).get_slice("#", 0)   # 대본이 바뀌었으면 그 장면의 처음부터, 장면이 없어졌으면 그 장의 처음부터
+		run_script(b if story.labels.has(b) else "ch%d_start" % State.chapter if State.chapter else "start")
 		return
 	if d.has("view"):
 		set_view(d.view)
@@ -527,11 +549,12 @@ func load_point(d: Dictionary) -> void:
 
 # ───── 타이틀 · 메뉴 ─────
 func to_title() -> void:
-	loading = true
+	_stop()
 	await ui.fade(true, 0.5)
 	_cancel()
 	_reset_view()
 	on_title = true
+	ending = false
 	resume = {}
 	world.load_stage("title")
 	world.spawn("mira", "mira", 300, -1).z_index = 5
@@ -655,7 +678,7 @@ func begin() -> void:
 
 
 func open_menu() -> void:
-	if on_title or loading or ui.modal_open():
+	if on_title or loading or ending or ui.modal_open():
 		return
 	Audio.sfx("click")
 	var r = await ui.ask("메뉴", [], [["이어서 하기", null], ["여정의 기록", "journal"], ["기술 · 특성", "tree"], ["대사 기록", "log"], ["저장하기", "save"], ["불러오기", "load"], ["설정", "set"], ["타이틀로", "title"]])
@@ -815,7 +838,9 @@ func settings() -> void:
 
 # ───── 엔딩 ─────
 func _show_ending(code: String) -> void:
+	await ui.settle()
 	var E: Dictionary = DB.d.endings[code]
+	ending = true
 	ui.hide_dialog()
 	if not State.endings.has(code):
 		State.endings[code] = State.playtime
@@ -842,9 +867,7 @@ func _show_ending(code: String) -> void:
 			box.add_child(ui.label(DB.wrap("· " + DB.d.endings[k].hint, 780, 20), 20))
 	if State.auto:
 		box.add_child(ui.label(DB.wrap("\n타이틀에서 '이어하기'를 누르면 %s의 처음으로, '장 선택'을 누르면 지나온 장으로 돌아갑니다." % TITLES[State.chapter][0], 780, 20), 20, DB.DIM))
-	box.add_child(ui.button("타이틀로", func():
-		Audio.sfx("confirm")
-		ui.answered.emit(true)))
+	box.add_child(ui.button("타이틀로", func(): ui.answer(true)))
 	await ui.answered
 	ui.close()
 	to_title.call_deferred()

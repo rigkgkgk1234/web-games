@@ -53,8 +53,7 @@ static func reward(ui: Ui, title: String, gain: int) -> void:
 	var go := {"on": false}
 	var cta := ui.button("건너뛰기", func():
 		if go.on:
-			Audio.sfx("confirm")
-			ui.answered.emit(true)
+			ui.answer(true)
 		go.on = true)
 	cta.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(cta)
@@ -230,23 +229,22 @@ static func tree(ui: Ui, id: String) -> void:
 		head.add_child(_face(id))
 		head.add_child(ui.label("%s · 체력 %d · 공격 %d · 방어 %d\n%s · %s 갈래%s" % [DB.d.heroes[id].name, st[0], st[1], st[2], DB.d.branch[id][0], DB.d.branch[id][1], "   고를 것 %d개" % n if n else ""], 20))
 		box.add_child(head)
-		var about := ui.label("", 20, DB.DIM)
+		var shown := []   # 펼쳐 둔 설명 [기술, 글]
 		var P: Dictionary = State.picks.get(id, {})
-		_tree_row(ui, box, about, id, "처음부터", BattleCore.skills_of(id, State.chapter, {}, 99, State.skills.get(id, [])), func(_k): return DB.AMBER)
+		_tree_row(ui, box, shown, id, "처음부터", BattleCore.skills_of(id, State.chapter, {}, 99, State.skills.get(id, [])), func(_k): return DB.AMBER)
 		for t in DB.d.tree[id]:
 			var got: String = P.get(str(int(t[0])), "")
-			_tree_row(ui, box, about, id, "Lv %d %s" % [t[0], "특성" if is_trait(t[1]) else "기술"], [t[1], t[2]], func(k):
+			_tree_row(ui, box, shown, id, "Lv %d %s" % [t[0], "특성" if is_trait(t[1]) else "기술"], [t[1], t[2]], func(k):
 				return DB.AMBER if k == got else DB.TEXT if got == "" and t[0] <= State.lv and State.can_pick(id, k) else Color(DB.DIM, 0.7))
 		box.add_child(ui.label(DB.wrap("칸을 누르면 설명이 나옵니다. 고른 갈래는 바꿀 수 없고, 아직 고르지 않은 것은 다음 전투 전에 고릅니다.", 780, 20), 20, DB.DIM))
-		box.add_child(about)
-		about.hide()
 		var r = await ui.answered
 		ui.close()
 		id = r if r else ""
 
 
-static func _tree_row(ui: Ui, box: Node, about: Label, id: String, head: String, list: Array, color: Callable) -> void:
+static func _tree_row(ui: Ui, box: Node, shown: Array, id: String, head: String, list: Array, color: Callable) -> void:
 	var h := HBoxContainer.new()
+	var about := ui.label("", 20, DB.DIM)   # 이 줄의 설명 (누르면 바로 밑에 펼쳐짐)
 	var l := ui.label(head, 20, DB.DIM)
 	l.custom_minimum_size.x = 100
 	h.add_child(l)
@@ -256,16 +254,21 @@ static func _tree_row(ui: Ui, box: Node, about: Label, id: String, head: String,
 			Audio.sfx("move")
 			var why := "" if col == DB.AMBER else _lock(id, k)
 			about.text = DB.wrap("%s   %s\n%s%s" % [name_of(k), _cost(k), info(k).desc, "\n" + why if why else ""], 780, 20)
-			about.visible = about.get_index() != h.get_index() + 1 or not about.visible or about.get_meta("k", "") != k
-			about.set_meta("k", k)
-			box.move_child(about, -1)
-			box.move_child(about, h.get_index() + 1), 20)
+			var again: bool = shown and shown[0] == k
+			if shown:
+				shown[1].hide()
+				shown.clear()
+			if not again:   # 같은 칸을 또 누르면 접음
+				about.show()
+				shown.append_array([k, about]), 20)
 		b.theme_type_variation = "SlimButton"
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		for s in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
 			b.add_theme_color_override(s, col)
 		h.add_child(b)
 	box.add_child(h)
+	box.add_child(about)
+	about.hide()
 
 
 # 일행이 많으면 두 줄로 나란히 (단추가 창 밖으로 밀려나지 않게)
@@ -284,8 +287,6 @@ static func _row(ui: Ui, id: String, s: String) -> HBoxContainer:
 
 
 static func _button(ui: Ui, box: Node, s: String, v: Variant) -> void:
-	var b := ui.button(s, func():
-		Audio.sfx("confirm")
-		ui.answered.emit(v))
+	var b := ui.button(s, func(): ui.answer(v))
 	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(b)

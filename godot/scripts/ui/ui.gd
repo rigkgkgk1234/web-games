@@ -26,6 +26,9 @@ var _voice_t := 0.0
 var _think := false
 var _read_line := false
 var _note_at := 0
+var _age := 0.0       # 창이 열리고 지난 시간
+var _fade_id := 0
+var _card_id := 0
 
 @onready var game: Game = owner
 @onready var dialog: Control = %Dialog
@@ -76,7 +79,9 @@ func button(label: String, fn: Callable, size := 24) -> Button:
 	b.text = label
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_font(b, size)
-	b.pressed.connect(fn)
+	b.pressed.connect(func():
+		if b.is_visible_in_tree():   # 누르고 있는 동안 창이 닫히면 눌린 것으로 치지 않음
+			fn.call())
 	return b
 
 
@@ -157,6 +162,7 @@ func advance() -> void:
 
 
 func _process(dt: float) -> void:
+	_age += dt
 	if modal.visible:   # 내용에 맞는 높이. 길면 안에서 굴림
 		%ModalScroll.custom_minimum_size.y = minf(450, %ModalBody.get_combined_minimum_size().y)
 	if get_tree().paused:
@@ -217,11 +223,17 @@ func choose(prompt: String, opts: Array, timed: float) -> int:
 	_clear(%List)
 	var num := 0
 	for o in opts:
-		var b := button("", func(): pick(o.k) if o.ok else Audio.sfx("deny"))
+		var b := button("", func():
+			if not o.ok:
+				Audio.sfx("deny")
+			elif _age > 0.25:   # 대사를 빨리 누르다 막 뜬 선택지를 고르지 않게
+				pick(o.k))
 		b.custom_minimum_size = Vector2(666, 56)
 		if o.ok:
 			num += 1
 			b.text = "%d  %s" % [num, DB.wrap(o.text, 590, 24)]
+			if o.get("seen", false):
+				b.add_theme_color_override("font_color", Color("b8b0bc"))
 		else:
 			b.text = "—  %s\n잠김 · %s" % [DB.wrap(o.text, 590, 24), o.lock]
 			b.modulate = Color(0.65, 0.62, 0.7)
@@ -229,10 +241,12 @@ func choose(prompt: String, opts: Array, timed: float) -> int:
 		%List.add_child(b)
 	%TimerBar.visible = timed > 0
 	# 인물이 가려지지 않게 위쪽에 (선택지가 많으면 아래로 늘어남)
-	%Choices.offset_bottom = clampf(%Choices.get_combined_minimum_size().y + 40, 310, 382 if dialog.visible else 500)
+	var h: float = %Choices.get_combined_minimum_size().y
+	%Choices.offset_bottom = maxf(clampf(h + 40, 310, 382 if dialog.visible else 500), h + 10)   # 아주 많으면 대화창을 덮더라도 위가 잘리지 않게
 	%Choices.show()
 	toasts_behind(%Choices)
 	Audio.sfx("choice")
+	_age = 0.0
 	choice = {"opts": opts, "timed": timed, "left": timed}
 	return await chosen
 
@@ -295,8 +309,12 @@ func _toast(c: Control, secs: float) -> void:
 
 # ───── 화면 가리기 · 장 제목 · 쪽지 ─────
 func fade(out: bool, secs: float) -> void:
+	_fade_id += 1
+	var me := _fade_id
 	var t := create_tween()
-	t.tween_property(fade_rect, "color:a", 1.0 if out else 0.0, secs)
+	t.tween_method(func(a):
+		if me == _fade_id:   # 겹치면 나중 것만 보임
+			fade_rect.color.a = a, fade_rect.color.a, 1.0 if out else 0.0, secs)
 	await t.finished
 
 
@@ -311,18 +329,25 @@ func card(a: String, b: String, secs := 3.2) -> void:
 	%Card.modulate.a = 0
 	%Card.show()
 	Audio.sfx("card")
+	_card_id += 1
+	var me := _card_id
+	var alpha := func(a):
+		if me == _card_id:
+			%Card.modulate.a = a
 	var t := create_tween()
-	t.tween_property(%Card, "modulate:a", 1.0, 0.8)
+	t.tween_method(alpha, 0.0, 1.0, 0.8)
 	t.tween_interval(secs - 1.4)
-	t.tween_property(%Card, "modulate:a", 0.0, 0.6)
+	t.tween_method(alpha, 1.0, 0.0, 0.6)
 	await t.finished
-	%Card.hide()
+	if me == _card_id:
+		%Card.hide()
 
 
 func note(head: String, body: String) -> void:
 	%NoteTitle.text = head
 	%NoteText.text = DB.bb(DB.wrap(body, 560, 20))
 	note_box.show()
+	_lock_behind()
 	Audio.sfx("page")
 	_note_at = Time.get_ticks_msec()
 	get_tree().paused = true
@@ -334,6 +359,7 @@ func close_note() -> void:
 		return
 	note_box.hide()
 	get_tree().paused = false
+	_lock_behind()
 	Audio.sfx("page")
 	note_closed.emit()
 
@@ -346,13 +372,38 @@ func open(head: String, closable := true) -> VBoxContainer:
 	_clear(%ModalBody)
 	%ModalScroll.scroll_vertical = 0
 	modal.show()
+	_age = 0.0
+	_lock_behind()
 	get_tree().paused = true
 	return %ModalBody
 
 
 func close() -> void:
 	modal.hide()
+	_lock_behind()
 	get_tree().paused = note_box.visible
+
+
+## 창에서 고른 값을 돌려줌. 두 번 누른 것이 방금 열린 창에서 곧바로 골라지지 않게, 열리고 잠깐은 받지 않음
+func answer(v: Variant) -> void:
+	if _age > 0.25:
+		Audio.sfx("confirm")
+		answered.emit(v)
+
+
+## 열려 있는 창(메뉴)이 닫힐 때까지 기다림: 게임이 여는 창이 그 위에 겹치지 않게
+func settle() -> void:
+	while modal_open():
+		await get_tree().process_frame
+
+
+# 창이 열려 있는 동안 방향키가 창 뒤의 단추로 넘어가지 않게
+func _lock_behind() -> void:
+	var on := modal_open()
+	if on:
+		get_viewport().gui_release_focus()
+	for x: Control in [title, dialog, tag, %Choices, %Battle, %Hud, %Pads]:
+		x.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED if on else Control.FOCUS_BEHAVIOR_INHERITED
 
 
 ## 글과 단추를 보여 주고 고른 값을 돌려줌 (닫으면 null). options: [[글, 값, 설명?]]
@@ -364,9 +415,7 @@ func ask(head: String, lines: Array, options: Array, closable := true) -> Varian
 		l.text = DB.wrap(s, 760, 20)
 		box.add_child(l)
 	for o in options:
-		var b := button(o[0], func():
-			Audio.sfx("confirm")
-			answered.emit(o[1]))
+		var b := button(o[0], func(): answer(o[1]))
 		if o.size() > 2:
 			b.text += "\n" + DB.wrap(o[2], 740, 24)
 		if o.size() > 3 and o[3] != "":
@@ -384,6 +433,8 @@ func modal_open() -> bool:
 
 
 func open_log() -> void:
+	if game.loading or modal_open():
+		return
 	Audio.sfx("click")
 	var box := open("대사 기록")
 	var r := RichTextLabel.new()
@@ -414,6 +465,13 @@ func _clear(n: Node) -> void:
 
 # ───── 키보드 · 게임패드 ─────
 var _keys := false   # 마지막에 쓴 것이 키보드 · 게임패드인지
+var _down := {}      # 눌려 있는 마우스 단추
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:   # 다른 창으로 가면 뗌이 오지 않음
+		_down.clear()
+
 
 
 ## 키보드로 고르던 중이면 새로 뜬 단추의 첫 번째에 표시
@@ -431,6 +489,15 @@ func _input(e: InputEvent) -> void:
 	if e is InputEventMouse or not e.is_pressed():
 		if e is InputEventMouseButton:
 			_keys = false
+			# 터치와 마우스가 겹쳐 떼지 않은 단추가 또 눌리면 엔진이 꺼지므로 받지 않음
+			if e.button_index > MOUSE_BUTTON_MIDDLE:   # 휠은 그대로
+				return
+			if e.pressed == _down.has(e.button_index):
+				get_viewport().set_input_as_handled()
+			elif e.pressed:
+				_down[e.button_index] = true
+			else:
+				_down.erase(e.button_index)
 		return
 	_keys = true
 	if note_box.visible:
