@@ -137,7 +137,9 @@ func _option(t: String) -> Dictionary:
 		s = s.substr(0, m.get_start()).strip_edges()
 	m = _cond.search(s)
 	if m:
-		var p := m.get_string(1).split("|")
+		var p := m.get_string(1).replace("||", "\u0001").split("|")   # "||"(또는)은 나누지 않음
+		for k in p.size():
+			p[k] = p[k].replace("\u0001", "||")
 		o.cond = p[0].strip_edges()
 		o.lock = p[1].strip_edges() if p.size() > 1 else ""
 		o.vis = p[2].strip_edges() if p.size() > 2 else ""   # 잠긴 채로 보여 줄 조건 (없으면 늘 보임)

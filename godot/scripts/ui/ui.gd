@@ -202,6 +202,12 @@ func _type(dt: float) -> void:
 		finish_typing()
 
 
+# 알림이 단추를 가리지 않게 n 의 뒤로 보냄 (평소에는 창 바로 뒤)
+func toasts_behind(n: Node) -> void:
+	n.get_parent().move_child(%Toasts, -1)
+	n.get_parent().move_child(%Toasts, n.get_index())
+
+
 # ───── 선택지 ─────
 func choose(prompt: String, opts: Array, timed: float) -> int:
 	skip = false
@@ -225,6 +231,7 @@ func choose(prompt: String, opts: Array, timed: float) -> int:
 	# 인물이 가려지지 않게 위쪽에 (선택지가 많으면 아래로 늘어남)
 	%Choices.offset_bottom = clampf(%Choices.get_combined_minimum_size().y + 40, 310, 382 if dialog.visible else 500)
 	%Choices.show()
+	toasts_behind(%Choices)
 	Audio.sfx("choice")
 	choice = {"opts": opts, "timed": timed, "left": timed}
 	return await chosen
@@ -236,6 +243,7 @@ func pick(k: int) -> void:
 	var o: Dictionary = choice.opts.filter(func(x): return x.k == k)[0]
 	choice = {}
 	%Choices.hide()
+	toasts_behind(modal)
 	Audio.sfx("confirm")
 	log_lines.append(["▶", o.text])
 	chosen.emit(k)

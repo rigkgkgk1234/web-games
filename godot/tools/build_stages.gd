@@ -88,7 +88,7 @@ func _stage(id: String, s: Dictionary) -> void:
 		S.night = Color(s.def.darkCol)
 	S.filter = s.def.get("filter", "none")
 	S.music = "res://assets/audio/music/%s.ogg" % s.def.music
-	if s.def.has("amb"):
+	if s.def.get("amb", "off") != "off":
 		S.ambience = "res://assets/audio/amb/%s.ogg" % s.def.amb
 	_add(S, S, CanvasModulate.new(), "Dark")
 	var layers := _add(S, S, Node2D.new(), "Layers")
@@ -131,6 +131,11 @@ func _stage(id: String, s: Dictionary) -> void:
 			_add(S, S, g, "Fog")
 		elif dy.type == "figures":
 			_add(S, S, load("res://scripts/world/figures.gd").new(), "Figures")
+		elif dy.type == "lampcore":
+			var g: Node2D = load("res://scripts/world/lampcore.gd").new()
+			g.position = Vector2(dy.x, dy.y)
+			_add(S, S, g, "Lampcore")
+			S.move_child(g, props.get_index())   # 소품의 빛이 수정 위로 번지게
 		elif dy.type == "fire":
 			var g: Node2D = load("res://scripts/world/fire.gd").new()
 			g.position = Vector2(dy.x, dy.y)
@@ -159,6 +164,8 @@ func _stage(id: String, s: Dictionary) -> void:
 		_add(S, spots, h, o.id)
 	if s.def.get("weather", "") in ["ash", "snow"]:
 		_weather(S, s.def.weather == "snow")
+	elif s.def.get("weather", "") in ["embers", "light"]:
+		_rising(S, s.def.weather == "light")
 	var ps := PackedScene.new()
 	ps.pack(S)
 	_save(ps, "res://scenes/stages/%s.tscn" % id)
@@ -195,3 +202,30 @@ func _weather(S: Node2D, snow: bool) -> void:
 	fade.colors = [Color(1, 1, 1, 0), Color(1, 1, 1, 0.85), Color(1, 1, 1, 0.85), Color(1, 1, 1, 0)]
 	a.color_ramp = fade
 	_add(S, S, a, "Snow" if snow else "Ash")
+
+
+# 아래에서 떠오르는 불티 · 빛 가루
+func _rising(S: Node2D, light: bool) -> void:
+	var a := CPUParticles2D.new()
+	a.z_index = 60
+	a.position = Vector2(S.width / 2.0, 135)
+	a.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	a.emission_rect_extents = Vector2(S.width / 2.0 + 20, 145)
+	a.amount = int(S.width / 480.0 * (200 if light else 300))
+	a.lifetime = 14
+	a.preprocess = a.lifetime
+	a.direction = Vector2(0, -1)
+	a.spread = 12
+	a.gravity = Vector2.ZERO
+	a.initial_velocity_min = 6 if light else 8
+	a.initial_velocity_max = 14 if light else 20
+	var g := Gradient.new()
+	g.offsets = [0.0, 0.5, 0.51, 1.0]
+	var c := [Color("ffffff"), Color("c8d8ff")] if light else [Color("ffb050"), Color("ff7030")]
+	g.colors = [c[0], c[0], c[1], c[1]]
+	a.color_initial_ramp = g
+	var fade := Gradient.new()
+	fade.offsets = [0.0, 0.08, 0.92, 1.0]
+	fade.colors = [Color(1, 1, 1, 0), Color(1, 1, 1, 0.85), Color(1, 1, 1, 0.85), Color(1, 1, 1, 0)]
+	a.color_ramp = fade
+	_add(S, S, a, "Light" if light else "Embers")

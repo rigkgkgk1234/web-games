@@ -1,0 +1,39 @@
+[gd_resource type="SpriteFrames" load_steps=6 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/chars/heart.png" id="1_ndfoq"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_njlmo"]
+atlas = ExtResource("1_ndfoq")
+region = Rect2(0, 0, 140, 150)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gbddf"]
+atlas = ExtResource("1_ndfoq")
+region = Rect2(140, 0, 140, 150)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ff76a"]
+atlas = ExtResource("1_ndfoq")
+region = Rect2(280, 0, 140, 150)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l8nn8"]
+atlas = ExtResource("1_ndfoq")
+region = Rect2(420, 0, 140, 150)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_njlmo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gbddf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ff76a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l8nn8")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}]

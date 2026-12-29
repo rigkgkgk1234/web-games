@@ -1,0 +1,111 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/stage.gd" id="1_emp08"]
+[ext_resource type="Texture2D" path="res://assets/bg/capital_ash/layer0.png" id="2_mcbce"]
+[ext_resource type="Texture2D" path="res://assets/bg/capital_ash/layer1.png" id="3_kjsmq"]
+[ext_resource type="Texture2D" path="res://assets/bg/capital_ash/layer2.png" id="4_mtrml"]
+[ext_resource type="Texture2D" path="res://assets/bg/capital_ash/layer3.png" id="5_qq35a"]
+[ext_resource type="Texture2D" path="res://assets/bg/capital_ash/statue1.png" id="6_6bkcx"]
+[ext_resource type="Texture2D" path="res://assets/bg/capital_ash/barricade1.png" id="7_j6c7i"]
+[ext_resource type="Texture2D" path="res://assets/bg/capital_ash/lamp1.png" id="8_ofaiw"]
+[ext_resource type="Texture2D" path="res://assets/bg/capital_ash/wallgate1.png" id="9_f7rxo"]
+
+[sub_resource type="Gradient" id="Gradient_mlgkv"]
+offsets = PackedFloat32Array(0, 0.08, 0.92, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.85, 1, 1, 1, 0.85, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_vtugu"]
+offsets = PackedFloat32Array(0, 0.7, 0.71, 1)
+colors = PackedColorArray(0.47843137, 0.4627451, 0.5019608, 1, 0.47843137, 0.4627451, 0.5019608, 1, 0.78431374, 0.76862746, 0.78431374, 1, 0.78431374, 0.76862746, 0.78431374, 1)
+
+[node name="capital_ash" type="Node2D"]
+script = ExtResource("1_emp08")
+place = "왕도"
+width = 900
+music = "res://assets/audio/music/sad.ogg"
+ambience = "res://assets/audio/amb/wind.ogg"
+dark = 0.5
+
+[node name="Dark" type="CanvasModulate" parent="."]
+
+[node name="Layers" type="Node2D" parent="."]
+
+[node name="Layer0" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer0"]
+texture = ExtResource("2_mcbce")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer1" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0.12, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer1"]
+texture = ExtResource("3_kjsmq")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer2" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0.4, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer2"]
+texture = ExtResource("4_mtrml")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer3" type="Parallax2D" parent="Layers"]
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer3"]
+texture = ExtResource("5_qq35a")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Props" type="Node2D" parent="."]
+
+[node name="Statue1" type="Sprite2D" parent="Props"]
+position = Vector2(166, 106)
+texture = ExtResource("6_6bkcx")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Barricade1" type="Sprite2D" parent="Props"]
+position = Vector2(296, 170)
+texture = ExtResource("7_j6c7i")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Lamp1" type="Sprite2D" parent="Props"]
+position = Vector2(375, 141)
+texture = ExtResource("8_ofaiw")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Wallgate1" type="Sprite2D" parent="Props"]
+position = Vector2(560, 32)
+texture = ExtResource("9_f7rxo")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Hotspots" type="Node2D" parent="."]
+
+[node name="Front" type="Node2D" parent="."]
+z_index = 50
+
+[node name="Ash" type="CPUParticles2D" parent="."]
+z_index = 60
+position = Vector2(450, 135)
+amount = 159
+lifetime = 14.0
+preprocess = 14.0
+emission_shape = 3
+emission_rect_extents = Vector2(470, 145)
+direction = Vector2(-0.1, 1)
+spread = 12.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 8.0
+initial_velocity_max = 18.0
+scale_amount_min = 0.9
+scale_amount_max = 1.7
+color_ramp = SubResource("Gradient_mlgkv")
+color_initial_ramp = SubResource("Gradient_vtugu")

@@ -1,0 +1,91 @@
+== ending_D2
+@fade out 1500
+@scene capital_dawn 140
+@music hope
+@actor ian 380 1 light=off
+@actor mira 410 -1 pose=kneel
+@fade in 1500
+동이 튼다. 삼백 년 만에 대등 없이 맞는 새벽이다.
+회색이 걷히고 있다. 이름을 되찾은 재들이 반딧불처럼 하늘로 올라가며 흩어진다.
+미라는 이안의 품에 기대어 있다. 등불은 꺼졌다. 미라의 손끝이 조금씩 투명해진다.
+미라/아픔: 다 불렀어, 오빠. 근데 이름이 너무 많아서… 내 몫까지 다…
+그때 흩어지던 빛 가운데 몇이 멈추더니 다시 돌아온다.
+@actor g_sol 300 1 kind=ghost look=sol
+@if n_ela
+  @actor g_ela 460 -1 kind=ghost look=ela
+@if n_garret
+  @actor g_garret 250 1 kind=ghost look=garret
+@if n_teo
+  @actor g_teo 510 -1 kind=ghost look=teo
+@if n_corwin
+  @actor g_corwin 200 1 kind=ghost look=corwin
+@if n_line
+  @actor g_line 550 -1 kind=ghost look=line
+솔@sol/웃음: 언니! 이번엔 우리가 부를 차례야!
+@if n_ela
+  엘라@ela/미소: 미라. 미라. 너희가 우리 이름을 불러 줬듯이.
+@if n_garret
+  가렛@garret/진지: 등불 기사 가렛. 시종 미라를 호위한다. 마지막 임무다.
+@if n_teo
+  테오@teo/웃음: 미라 누나! 우리 누나한테 웃는 거 가르쳐 줘서 고마워!
+@if n_corwin
+  코윈@corwin/미소: 시종님, 아니 미라 씨. 일어나세요. 대장님이 기다리세요.
+@if n_line
+  리네@line/미소: 미라. 우리 아버지한테 편지 전해 줘서 고마워.
+이름을 되찾은 자들이 한목소리로 부른다. '미라. 미라. 미라.'
+@vfx pillar mira #ffe8a0
+@sfx light
+@pose mira none
+미라의 손끝에 핏기가 돌고, 숨이 돌아온다.
+미라/놀람: …어?
+미라/울음: 내가 불러 준 것처럼, 다들… 내 이름을 불러 줬어.
+@vfx burst g_sol
+@hide g_sol wait=no
+@hide g_ela wait=no
+@hide g_garret wait=no
+@hide g_teo wait=no
+@hide g_corwin wait=no
+@hide g_line
+빛들이 이번에는 웃으며 손을 흔들고 정말로 떠난다.
+미라/미소: 이제 안 들려. 하나도. 다들 집에 갔나 봐.
+미라/웃음: 조용하다. 오빠, 세상이 이렇게 조용한 거였어?
+@fade out 1500
+@scene lake_dawn 300
+@music hope
+@actor ian 280 1 light=off
+@actor mira 320 -1
+@actor eda 420 -1
+@if tobi_done
+  @actor tobi 220 1
+@fade in 1200
+@title 봄 / 하솔
+하솔에 봄이 왔다. 재가 내리지 않는 첫 번째 봄이다.
+에다/울음: 이 녀석들… 이 녀석들이…
+미라/웃음: 엄마, 다녀왔어!
+@if eda_promise
+  에다/미소: 약속을 지켰구나. 둘 다 돌아오라는 약속.
+@if tobi_done
+  토비/웃음: 누나! 부적 효과 있었지? 그치?
+  미라/웃음: 응. 엄청.
+@if saltford=='fell'
+  남쪽에서 회색이 걷힌 소금 나루 터에 사람들이 돌아와 다시 집을 짓기 시작했다는 소식이 왔다.
+@elif saltford
+  남쪽에서 소식이 왔다. 소금 나루의 등불 기둥은 이제 배를 비추는 등대로 쓴다고 했다.
+@if p_bran || bran_spared
+  브란은 기사단을 해산했다. 니아와 함께 하솔에 들러 낚시를 배우고 싶다는 편지가 왔다.
+@if p_serin
+  세린은 진짜 바다로 갔다. 첫 편지에는 웃는 얼굴 둘을 그린 그림 하나만 들어 있었다.
+@if p_corwin
+  코윈은 기사 대신 소금 나루의 첫 번째 등대지기가 되었다.
+@if varek_yield
+  바렉은 대감시관의 자리를 내려놓았다. 탑의 벽에 새겨진 이름들을 하나씩 소리 내어 읽으며 남은 날을 보낸다고 한다.
+@if kas_ally
+  카스는 혁명을 하려 했는데 할 일이 없어졌다며 투덜거렸다고 한다. 그러고는 아랫마을에 빵집을 차렸다.
+@if kid_song
+  왕도의 아이들 사이에서는 아무도 동그라미 안에 들어가지 않는 새 놀이, 이름 부르기 놀이가 유행이다.
+저녁이 되자 이안과 미라가 선착장 끝에 나란히 앉는다. 북쪽 하늘은 이제 별이 보이는 평범한 밤하늘이다.
+미라/미소: 오빠. 엘라 언니한테 마지막으로 인사하자.
+이안: …엘라.
+미라/미소: 엘라 언니!
+호수 위로 두 사람의 목소리가 멀리 퍼져 나갔다. 이번에는 아무도 울지 않았다.
+@ending D2

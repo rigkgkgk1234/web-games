@@ -126,6 +126,7 @@ func _close() -> void:
 	_asleep.clear()
 	marks.texts.clear()
 	box.hide()
+	ui.toasts_behind(ui.modal)
 	msg("")
 
 
@@ -194,6 +195,7 @@ func _fight(tries: int) -> String:
 	ui._clear(cmds)
 	_render()
 	box.show()
+	ui.toasts_behind(box)
 	Audio.music(def.get("music", "battle"))
 	Audio.ambience(world.stage.ambience)
 	await ui.fade(false, 0.35)

@@ -1,0 +1,60 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/stage.gd" id="1_nr1wr"]
+[ext_resource type="Texture2D" path="res://assets/bg/chamber/layer0.png" id="2_r1a1g"]
+[ext_resource type="Texture2D" path="res://assets/bg/chamber/layer1.png" id="3_bikos"]
+[ext_resource type="Script" path="res://scripts/world/lampcore.gd" id="4_nduqg"]
+[ext_resource type="Texture2D" path="res://assets/bg/chamber/crystal1.png" id="5_fqu6f"]
+[ext_resource type="Script" path="res://scripts/world/lamp_light.gd" id="6_kjomx"]
+
+[node name="chamber" type="Node2D"]
+script = ExtResource("1_nr1wr")
+place = "대등 — 불의 방"
+music = "res://assets/audio/music/final.ogg"
+ambience = "res://assets/audio/amb/hum.ogg"
+dark = 0.15
+
+[node name="Dark" type="CanvasModulate" parent="."]
+
+[node name="Layers" type="Node2D" parent="."]
+
+[node name="Layer0" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer0"]
+texture = ExtResource("2_r1a1g")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer1" type="Parallax2D" parent="Layers"]
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer1"]
+texture = ExtResource("3_bikos")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Lampcore" type="Node2D" parent="."]
+position = Vector2(240, 90)
+script = ExtResource("4_nduqg")
+
+[node name="Props" type="Node2D" parent="."]
+
+[node name="Crystal1" type="Sprite2D" parent="Props"]
+position = Vector2(200, 180)
+texture = ExtResource("5_fqu6f")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Light1" type="PointLight2D" parent="Props/Crystal1"]
+position = Vector2(40, -90)
+texture_scale = 4.0625
+script = ExtResource("6_kjomx")
+radius = 260.0
+glow_color = Color(0.9411765, 0.95686275, 1, 1)
+flicker = 0.04
+id = "lamp"
+
+[node name="Hotspots" type="Node2D" parent="."]
+
+[node name="Front" type="Node2D" parent="."]
+z_index = 50

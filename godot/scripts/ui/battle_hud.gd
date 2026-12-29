@@ -48,6 +48,8 @@ func _wide(n: int) -> int:
 static func _state(B: BattleCore, u: BattleCore.Unit) -> String:
 	var s := u.st
 	var out: PackedStringArray = []
+	if u.channel and not u.dead:
+		out.append("이름 부르는 중")
 	for k in STATES:
 		if s.has(k):
 			out.append(STATES[k])

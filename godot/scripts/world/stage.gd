@@ -44,6 +44,9 @@ func set_lights(dims: Dictionary) -> void:
 	for l in find_children("*", "PointLight2D", true, false):
 		if l is LampLight and l.id != "":
 			l.dim = dims.get(l.id, 1.0)
+	var core := get_node_or_null("Lampcore") as Node2D   # 대등이 깨지면 수정도 사라짐
+	if core:
+		core.visible = dims.get("lamp", 1.0) > 0
 
 
 ## 지금 조사할 수 있는 곳 (조건이 맞는 것만)

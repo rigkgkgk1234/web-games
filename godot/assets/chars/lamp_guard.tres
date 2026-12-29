@@ -1,0 +1,39 @@
+[gd_resource type="SpriteFrames" load_steps=6 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/chars/lamp_guard.png" id="1_4vk1s"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u5viw"]
+atlas = ExtResource("1_4vk1s")
+region = Rect2(0, 0, 48, 62)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lvcst"]
+atlas = ExtResource("1_4vk1s")
+region = Rect2(48, 0, 48, 62)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_feqb1"]
+atlas = ExtResource("1_4vk1s")
+region = Rect2(96, 0, 48, 62)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x2gjm"]
+atlas = ExtResource("1_4vk1s")
+region = Rect2(144, 0, 48, 62)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u5viw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lvcst")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_feqb1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x2gjm")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}]

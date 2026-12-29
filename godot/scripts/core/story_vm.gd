@@ -93,6 +93,8 @@ func apply(list: Array) -> void:
 			_item(fx.substr(5, p - 5), int(fx.substr(p)))
 		elif p > 0:
 			_change(fx.left(p), fx.substr(p).to_float())
+		elif fx.begins_with("!"):
+			State.v[fx.substr(1)] = false
 		else:
 			State.v[fx] = true
 
@@ -176,7 +178,7 @@ func _cmd(n: Dictionary, g: int) -> void:
 				jump(a[1].substr(5))
 			else:
 				halt = "gameover"
-		"explore", "to_be_continued", "ending":
+		"explore", "ending":
 			await host.cmd(n)
 			halt = n.name
 		_:

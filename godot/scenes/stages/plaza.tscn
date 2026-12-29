@@ -1,0 +1,129 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/stage.gd" id="1_f25a0"]
+[ext_resource type="Texture2D" path="res://assets/bg/plaza/layer0.png" id="2_o7nhl"]
+[ext_resource type="Texture2D" path="res://assets/bg/plaza/layer1.png" id="3_atsl8"]
+[ext_resource type="Texture2D" path="res://assets/bg/plaza/layer2.png" id="4_3g64y"]
+[ext_resource type="Texture2D" path="res://assets/bg/plaza/layer3.png" id="5_hkjjb"]
+[ext_resource type="Texture2D" path="res://assets/bg/plaza/banner1.png" id="6_i37w5"]
+[ext_resource type="Texture2D" path="res://assets/bg/plaza/statue1.png" id="7_1lfvf"]
+[ext_resource type="Texture2D" path="res://assets/bg/plaza/banner2.png" id="8_sef52"]
+[ext_resource type="Texture2D" path="res://assets/bg/plaza/lamp1.png" id="9_3ht6y"]
+[ext_resource type="Script" path="res://scripts/world/lamp_light.gd" id="10_2cswn"]
+[ext_resource type="Texture2D" path="res://assets/bg/plaza/wallgate1.png" id="11_4f0i8"]
+[ext_resource type="Texture2D" path="res://assets/bg/plaza/banner3.png" id="12_splah"]
+
+[sub_resource type="Gradient" id="Gradient_tkwfl"]
+offsets = PackedFloat32Array(0, 0.08, 0.92, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.85, 1, 1, 1, 0.85, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_j2236"]
+offsets = PackedFloat32Array(0, 0.5, 0.51, 1)
+colors = PackedColorArray(1, 0.6901961, 0.3137255, 1, 1, 0.6901961, 0.3137255, 1, 1, 0.4392157, 0.1882353, 1, 1, 0.4392157, 0.1882353, 1)
+
+[node name="plaza" type="Node2D"]
+script = ExtResource("1_f25a0")
+place = "왕도 — 등불 광장"
+width = 900
+music = "res://assets/audio/music/capital.ogg"
+ambience = "res://assets/audio/amb/crowd.ogg"
+dark = 0.05
+
+[node name="Dark" type="CanvasModulate" parent="."]
+
+[node name="Layers" type="Node2D" parent="."]
+
+[node name="Layer0" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer0"]
+texture = ExtResource("2_o7nhl")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer1" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0.12, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer1"]
+texture = ExtResource("3_atsl8")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer2" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0.4, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer2"]
+texture = ExtResource("4_3g64y")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer3" type="Parallax2D" parent="Layers"]
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer3"]
+texture = ExtResource("5_hkjjb")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Props" type="Node2D" parent="."]
+
+[node name="Banner1" type="Sprite2D" parent="Props"]
+position = Vector2(48, 38)
+texture = ExtResource("6_i37w5")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Statue1" type="Sprite2D" parent="Props"]
+position = Vector2(166, 106)
+texture = ExtResource("7_1lfvf")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Banner2" type="Sprite2D" parent="Props"]
+position = Vector2(288, 38)
+texture = ExtResource("8_sef52")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Lamp1" type="Sprite2D" parent="Props"]
+position = Vector2(375, 141)
+texture = ExtResource("9_3ht6y")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Light1" type="PointLight2D" parent="Props/Lamp1"]
+position = Vector2(5, 5)
+texture_scale = 0.9375
+script = ExtResource("10_2cswn")
+
+[node name="Wallgate1" type="Sprite2D" parent="Props"]
+position = Vector2(560, 32)
+texture = ExtResource("11_4f0i8")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Banner3" type="Sprite2D" parent="Props"]
+position = Vector2(808, 38)
+texture = ExtResource("12_splah")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Hotspots" type="Node2D" parent="."]
+
+[node name="Front" type="Node2D" parent="."]
+z_index = 50
+
+[node name="Embers" type="CPUParticles2D" parent="."]
+z_index = 60
+position = Vector2(450, 135)
+amount = 562
+lifetime = 14.0
+preprocess = 14.0
+emission_shape = 3
+emission_rect_extents = Vector2(470, 145)
+direction = Vector2(0, -1)
+spread = 12.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 8.0
+initial_velocity_max = 20.0
+color_ramp = SubResource("Gradient_tkwfl")
+color_initial_ramp = SubResource("Gradient_j2236")

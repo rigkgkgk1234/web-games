@@ -69,14 +69,15 @@ static func reward(ui: Ui, title: String, gain: int) -> void:
 		t = 1.0 if go.on else minf(1, t + ui.get_process_delta_time() / dur)
 		var k := maxf(0, t)
 		var e := 4 * k * k * k if k < 0.5 else 1 - pow(-2 * k + 2, 3) / 2
-		var x := xp0 + gain * e
-		while shown < State.lv and x >= at[shown + 1]:
+		var x := xp0 + (State.xp - xp0) * e
+		while shown < State.lv and (x >= at[shown + 1] or k >= 1):
 			shown += 1
 			head.text = "파티 레벨 %d — 레벨 업!" % shown
 			rows.modulate.a = 1.0
 			Audio.sfx("levelUp")
-		bar.value = (x - at[shown]) / (at[shown + 1] - at[shown])
-		info.text = "경험치 +%d · 다음 레벨까지 %d" % [roundi(x - xp0), ceili(at[shown + 1] - x)]
+		var top: bool = shown >= State.max_lv()
+		bar.value = 1.0 if top else (x - at[shown]) / (at[shown + 1] - at[shown])
+		info.text = "경험치 +%d · %s" % [roundi(x - xp0), "최고 레벨" if top else "다음 레벨까지 %d" % ceili(at[shown + 1] - x)]
 		if int(e * 20) > ticks:
 			ticks = int(e * 20)
 			Audio.sfx("xp", 1.0, 1.0 + e * 0.5)
