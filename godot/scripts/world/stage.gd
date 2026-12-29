@@ -15,7 +15,10 @@ extends Node2D
 	set(x):
 		dark = x
 		_shade()
-
+## 어둠의 색
+@export var night := Color8(4, 4, 12)
+## 화면 전체에 입히는 색 (sepia = 지난 일)
+@export_enum("none", "sepia") var filter := "none"
 
 var base_dark := 0.0   # 이 무대의 본래 어둠 (대본의 @dark 가 잠깐 바꿨다가 되돌림)
 

@@ -176,7 +176,7 @@ func _cmd(n: Dictionary, g: int) -> void:
 				jump(a[1].substr(5))
 			else:
 				halt = "gameover"
-		"explore", "to_be_continued":
+		"explore", "to_be_continued", "ending":
 			await host.cmd(n)
 			halt = n.name
 		_:

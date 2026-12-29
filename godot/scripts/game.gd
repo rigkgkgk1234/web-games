@@ -2,8 +2,8 @@ class_name Game
 extends Control
 ## 게임 진행: 대본 실행기의 host, 장면 전환, 저장, 타이틀 · 메뉴
 
-const STORY := ["ch0", "ch1", "ch2", "ch3", "ch3_end"]
-const TITLES := [["서장", "재가 내리는 밤"], ["1장", "잿빛 숲"], ["2장", "소금 나루"], ["3장", "무너진 수도원"]]
+const STORY := ["ch0", "ch1", "ch2", "ch3", "ch4", "ch4_end", "ending_E"]
+const TITLES := [["서장", "재가 내리는 밤"], ["1장", "잿빛 숲"], ["2장", "소금 나루"], ["3장", "무너진 수도원"], ["4장", "회색 속의 이름들"]]
 const TUTORIAL := {
 	"explore": ["돌아다니기", "가고 싶은 곳을 누르거나 키보드 ← → (A · D)로 걷습니다.\n\n사람이나 물건 가까이 가면 *대화 · 조사* 이름표가 나타납니다. 이름표를 누르거나 E · Space 로 말을 걸고 살펴봅니다.\n\n표시가 없는 사람과 물건도 많으니 구석구석 다가가 보세요. 무엇을 알아냈는지에 따라 *이야기가 달라집니다.*\n\n땅 위의 깜박이는 화살표는 다른 곳으로 가는 길입니다. *어떤 일은 다시 돌아올 수 없습니다.*"],
 	"choice": ["선택", "이 이야기의 선택은 되돌릴 수 없습니다. 누군가는 당신의 선택을 *기억*합니다.\n\n메뉴의 *여정의 기록*에서 동료들의 마음과 지금까지의 선택을 볼 수 있습니다."],
@@ -150,7 +150,7 @@ func run_script(label: String, pos: Array = []) -> void:
 	ui.hide_dialog()
 	if why == "gameover":
 		to_title()
-	elif why != "to_be_continued":
+	elif why not in ["to_be_continued", "ending"]:
 		await _visible()
 		if explore.active:
 			explore.refresh()
@@ -243,6 +243,7 @@ func party_changed(added: Array) -> void:
 
 func chapter(n: int, lv0 := State.lv) -> void:
 	resume = {"kind": "start", "state": State.snapshot(), "pos": _here(), "at": ""}
+	State.chapter_auto = resume.merged({"playtime": State.playtime})
 	autosave(true)
 	ui.hide_dialog()
 	_hud(false)
@@ -295,10 +296,14 @@ func cmd(n: Dictionary) -> void:
 			explore.enter(a[0], a[1].to_float(), int(a[2]))
 			_stage_sound()
 		"actor":
+			if a.size() == 1:   # 이미 서 있는 사람의 등불만 바꿈
+				world.find(a[0]).light_r = o.lightR.to_float()
+				return
 			var c := world.spawn(a[0], o.get("look", State.look.get(a[0], a[0])), a[1].to_float(), int(a[2]), o.get("kind", "char"))
 			c.z_index = 5
 			c.pose = "" if o.get("pose", "none") == "none" else o.pose
 			c.light_on = o.get("light", "") != "off"
+			c.light_r = float(o.get("lightR", c.light_r))
 			c.modulate.a = 0.0 if o.get("fade", "") == "in" else 1.0
 			c.fade = 1.2 if o.get("fade", "") == "in" else 0.0
 		"move":
@@ -376,6 +381,11 @@ func cmd(n: Dictionary) -> void:
 		"followers":   # 탐색할 때 뒤따르는 동료:  (없음) 모두 · off · mira,bran
 			State.v["_followers"] = a[0] if a else "on"
 			explore.place_followers(true)
+		"title":   # 큰 글자 / 작은 글자
+			ui.hide_dialog()
+			await ui.card(n.args.get_slice(" / ", 0), n.args.get_slice(" / ", 1), 3.0)
+		"ending":
+			await _show_ending(a[0])
 		"to_be_continued":
 			await _ending(n.args.get_slice(" / ", 0), n.args.get_slice(" / ", 1))
 		_:
@@ -408,7 +418,7 @@ func view() -> Dictionary:
 	var list := []
 	for c: Character in world.actors.values():
 		if c.fade >= 0 and not c.id.begins_with("b:"):
-			list.append({"id": c.id, "look": c.look, "kind": c.kind, "x": c.position.x if is_nan(c.target) else c.target, "face": c.face, "pose": c.pose, "light": c.light_on, "z": c.z_index})
+			list.append({"id": c.id, "look": c.look, "kind": c.kind, "x": c.position.x if is_nan(c.target) else c.target, "face": c.face, "pose": c.pose, "light": c.light_on, "lr": c.light_r, "z": c.z_index})
 	return {"stage": world.stage_id, "cam": world.cam_x, "actors": list, "music": Audio.music_path, "dark": world.stage.dark, "lights": world.lights, "explore": explore.active}
 
 
@@ -418,6 +428,7 @@ func set_view(v: Dictionary) -> void:
 		var a := world.spawn(c.id, c.look, c.x, int(c.face), c.get("kind", "char"))
 		a.pose = c.pose
 		a.light_on = c.light
+		a.light_r = c.get("lr", 70.0)
 		a.z_index = int(c.z)
 	world.set_dark(v.get("dark", world.stage.base_dark))
 	world.set_lights(v.get("lights", {}).duplicate())
@@ -511,11 +522,14 @@ func to_title() -> void:
 				return
 			Audio.sfx("confirm")
 			fn.call())
-		b.custom_minimum_size = Vector2(350, 56)
+		b.custom_minimum_size = Vector2(350, 50 if State.endings else 56)
 		box.add_child(b)
 	if State.auto:
 		add.call("이어하기   %s" % DB.fmt_time(State.auto.get("playtime", 0)), func(): load_point(State.auto.duplicate(true)))
 	add.call("새로 시작", new_game)
+	if State.endings:
+		add.call("엔딩 목록", ending_list)
+	ui.get_node("%TitleSub").text = "찾은 엔딩 %d / %d" % [State.endings.size(), DB.d.endings.size()] if State.endings else "등불 시종을 왕도로 데려가는 이야기"
 	add.call("설정", settings)
 	if not OS.has_feature("mobile") and not OS.has_feature("web"):
 		add.call("끝내기", func(): get_tree().quit())
@@ -585,12 +599,20 @@ func _relation(id: String) -> String:
 	return "이안을 다시 전우로 여긴다. 등을 맡길 수 있다." if v >= 8 else "팔 년 전의 일을 묻어 두기로 한 듯하다." if v >= 5 else "이안을 지켜보고 있다. 아직 판단을 미뤘다." if v >= 3 else "이안을 탈영병으로만 본다."
 
 
+func _mood(id: String) -> String:
+	if id == "mira" and State.val("mira_weak"):
+		return " (지침)"
+	if id == "bran":
+		return {"wavering": " (흔들림)", "ally": " (동지)"}.get(str(State.val("bran_state")), "")
+	return ""
+
+
 func _journal_into(box: Control) -> void:
 	var line := func(s: String, col := DB.TEXT): box.add_child(ui.label(DB.wrap(s, 780, 20), 20, col))
 	line.call("동료들", DB.AMBER)
 	for id in DB.d.trust:
 		if id != "serin" or State.v.has("serin_fate"):   # 세린은 만난 뒤에
-			line.call("%s — %s" % [DB.d.trust[id], _relation(id)])
+			line.call("%s — %s%s" % [DB.d.trust[id], _relation(id), _mood(id)])
 	if State.chapter >= 1:
 		line.call("코윈 — " + ("소금 나루의 등불이 되었다." if State.val("corwin_dead") else "숲에서 입은 상처가 깊다." if State.val("corwin_wounded") and not State.val("corwin_healed") else "대장을 따르는 젊은 기사. 아직 살아 있다."))
 	if State.val("godwin_exposed"):
@@ -671,6 +693,46 @@ func settings() -> void:
 	await ui.answered
 	ui.close()
 	State.write()
+
+
+# ───── 엔딩 ─────
+func _show_ending(code: String) -> void:
+	var E: Dictionary = DB.d.endings[code]
+	ui.hide_dialog()
+	if not State.endings.has(code):
+		State.endings[code] = State.playtime
+	# 다른 길을 고를 수 있게 이 장의 처음을 이어하기로 남겨 둠
+	State.auto = State.chapter_auto.duplicate(true) if State.chapter_auto else null
+	State.write()
+	resume = {}
+	Audio.music(E.music)
+	if not black:
+		await ui.fade(true, 0.9)
+	black = true
+	await ui.card(E.title, "엔딩 %d / %d\n\n%s" % [E.no, DB.d.endings.size(), E.sub.replace(". ", ".\n")], 6.5)
+	var box := ui.open("당신이 걸어온 길", false)
+	_journal_into(box)
+	box.add_child(ui.label("\n플레이 시간 %s · 찾은 엔딩 %d / %d" % [DB.fmt_time(State.playtime), State.endings.size(), DB.d.endings.size()], 20, DB.DIM))
+	if State.auto:
+		box.add_child(ui.label("타이틀에서 '이어하기'를 누르면 %s의 처음으로 돌아갑니다." % TITLES[State.chapter][0], 20, DB.DIM))
+	box.add_child(ui.button("타이틀로", func():
+		Audio.sfx("confirm")
+		ui.answered.emit(true)))
+	await ui.answered
+	ui.close()
+	to_title.call_deferred()
+
+
+func ending_list() -> void:
+	var box := ui.open("엔딩 목록")
+	for code in DB.d.endings:
+		var E: Dictionary = DB.d.endings[code]
+		var got: bool = State.endings.has(code)
+		box.add_child(ui.label("%d. %s" % [E.no, E.title if got else "？？？"], 20, DB.AMBER if got else DB.DIM))
+		var hint: String = "단서: " + E.hint if story.labels.has("ending_" + code) else "아직 갈 수 없는 길입니다."
+		box.add_child(ui.label(DB.wrap(E.sub if got else hint, 780, 20) + "\n", 20, DB.TEXT if got else DB.DIM))
+	await ui.answered
+	ui.close()
 
 
 # ───── 지금까지 옮긴 곳의 끝 ─────

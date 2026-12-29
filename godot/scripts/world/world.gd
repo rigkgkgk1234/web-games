@@ -3,7 +3,6 @@ extends Node2D
 ## 480×270 도트 화면: 무대를 깔고, 인물 · 카메라 · 흔들림을 다룹니다.
 
 const CHARACTER := preload("res://scenes/character.tscn")
-const NIGHT := Color8(4, 4, 12)   # 어두운 곳에 도는 푸른 기
 
 var stage: Stage
 var stage_id := ""
@@ -32,6 +31,7 @@ func load_stage(id: String, x := 0.0) -> void:
 		$StageRoot.add_child(stage)
 	set_dark(stage.base_dark)
 	set_lights({})
+	$Night/Sepia.visible = stage.filter == "sepia"
 	last_at = {}
 	cam_follow = ""
 	set_cam(x)
@@ -45,7 +45,7 @@ func set_cam(x: float) -> void:
 ## 무대의 어둠을 잠깐 바꿈 (무대를 새로 깔면 본래대로)
 func set_dark(x: float) -> void:
 	stage.dark = x
-	$Night/Tint.color = Color(NIGHT * x, 1)
+	$Night/Tint.color = Color(stage.night * x, 1)
 	for a: Character in actors.values():
 		a.lamp.set_dark(x)
 

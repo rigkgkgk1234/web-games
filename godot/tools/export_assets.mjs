@@ -16,16 +16,17 @@ const OUT = path.join(HERE, '..'), ROOT = path.join(OUT, '..');
 const FORCE = process.argv.includes('--force');
 
 // 지금까지 옮긴 장에 나오는 것만. 다음 장을 옮길 때는 여기에 더합니다.
-const CHAPTERS = ['ch0', 'ch1', 'ch2', 'ch3'];
-const SCENES = ['title', 'dock', 'village', 'village_dawn', 'wood', 'wood_ruin', 'camp', 'riverroad', 'saltford', 'chapel', 'clinic', 'warehouse', 'pier', 'manor', 'pass', 'abbey', 'crypt'];
+const CHAPTERS = ['ch0', 'ch1', 'ch2', 'ch3', 'ch4'];
+const ENDS = ['E']; // js/story/endings.js 에서 지금 갈 수 있는 엔딩만 story/ending_<이름>.txt 로
+const SCENES = ['title', 'dock', 'village', 'village_dawn', 'wood', 'wood_ruin', 'camp', 'riverroad', 'saltford', 'chapel', 'clinic', 'warehouse', 'pier', 'manor', 'pass', 'abbey', 'crypt', 'grey_edge', 'grey', 'memory', 'grey_heart', 'faraway'];
 const LOOKS = ['ian', 'mira0', 'mira', 'bran', 'corwin', 'eda', 'tobi', 'godwin', 'smith', 'villager_f', 'villager_m', 'serin', 'sol', 'rebel', 'archer',
-  'petro', 'ilsa', 'fin', 'hamel', 'guard', 'merc', 'physician', 'kas', 'oren', 'isak'];
+  'petro', 'ilsa', 'fin', 'hamel', 'guard', 'merc', 'physician', 'kas', 'oren', 'isak', 'garret', 'ela', 'teo'];
 const ASHED = ['ian', 'mira0', 'mira', 'bran', 'corwin', 'serin']; // 전투에서 재가 묻는 동료
-const GHOSTS = ['sol', 'hamel', 'oren', 'isak']; // 재그림자가 된 사람 (kind=ghost)
-const MONSTERS = ['shade', 'shade_big', 'shade_girl', 'hound', 'bound'];
+const GHOSTS = ['sol', 'hamel', 'oren', 'isak', 'garret', 'ela', 'teo', 'corwin']; // 재그림자가 된 사람 (kind=ghost)
+const MONSTERS = ['shade', 'shade_big', 'shade_girl', 'hound', 'bound', 'colossus'];
 const EXPRS = ['neutral', 'soft', 'smile', 'sad', 'angry', 'surprised', 'hurt', 'serious', 'cry', 'smirk', 'flustered'];
-const MUSIC = { title: 128, night: 64, tension: 64, battle: 128, boss: 64, sad: 128, wood: 64, camp: 64, calm: 64, grey: 64 }; // 한 바퀴(16분음표)
-const AMB = ['water', 'wind', 'fire'];
+const MUSIC = { title: 128, night: 64, tension: 64, battle: 128, boss: 64, sad: 128, wood: 64, camp: 64, calm: 64, grey: 64, memory: 128 }; // 한 바퀴(16분음표)
+const AMB = ['water', 'wind', 'fire', 'hum'];
 const SFX = ['step', 'whoosh', 'bell', 'tick', 'click', 'confirm', 'cancel', 'deny', 'choice', 'trustUp', 'trustDown', 'item', 'card', 'page', 'hit', 'crit',
   'slash', 'heal', 'light', 'lightUp', 'lampFire', 'ashBurst', 'ash', 'guard', 'stun', 'death', 'miss', 'victory', 'defeat', 'boom', 'move', 'xp', 'levelUp', 'name', 'lamp'];
 
@@ -251,11 +252,13 @@ await br.close();
 
 // ───── 글꼴 · 대본 · 수치 ─────
 for (const c of CHAPTERS) put(`story/${c}.txt`, (await import(path.join(ROOT, `js/story/${c}.js`))).default.trimStart());
+const ends = (await import(path.join(ROOT, 'js/story/endings.js'))).default;
+for (const e of ENDS) put(`story/ending_${e}.txt`, ends.slice(ends.indexOf(`== ending_${e}\n`)).split(/\n(?=== ending_)/)[0].trimEnd() + '\n');
 const B = await import(path.join(ROOT, 'js/data/battle.js')), ST = await import(path.join(ROOT, 'js/state.js')), LK = await import(path.join(ROOT, 'js/data/looks.js'));
 put('data/game.json', json({
   heroes: B.HEROES, base_skills: B.BASE_SKILLS, skills: B.SKILLS, traits: B.TRAITS, tree: B.TREE, branch: B.BRANCH,
   enemies: B.ENEMIES, acts: B.EACTS, encounters: B.ENCOUNTERS, xp_gain: B.XP_GAIN, xp_at: B.XP_AT, lv_floor: B.LV_FLOOR,
-  items: ST.ITEMS, trust: ST.TRUST, names: ST.NAMES,
+  items: ST.ITEMS, trust: ST.TRUST, names: ST.NAMES, endings: (await import(path.join(ROOT, 'js/data/endings.js'))).ENDINGS,
   speakers: Object.fromEntries(Object.entries(LK.SPEAKERS).filter(([, v]) => LOOKS.includes(v))), expr: LK.EXPR, expr_order: EXPRS, voices,
   chars, mons: art.mons,
 }), true);

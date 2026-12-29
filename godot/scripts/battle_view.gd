@@ -35,6 +35,8 @@ var _vis := {}
 var _hit_at := {}
 var _pend := 0
 var _moved: Array[Character] = []
+var _asleep: Array[Character] = []   # 싸우지 않고 쉬는 동료
+var _doze := 0.0
 var _spk := RegEx.create_from_string("^([^@/]+)(?:@([a-z_0-9]+))?(?:/(.+))?$")
 
 @onready var game: Game = owner
@@ -121,6 +123,7 @@ func _close() -> void:
 	cur = null
 	_cmd = null
 	_targets = {}
+	_asleep.clear()
 	marks.texts.clear()
 	box.hide()
 	msg("")
@@ -167,6 +170,15 @@ func _fight(tries: int) -> String:
 	heroes.sort_custom(func(a, b): return a.row < b.row)
 	for i in heroes.size():
 		_place(heroes[i], PSLOTS[i], 1, 10)
+	_asleep.clear()
+	_doze = 0.0
+	for p in def.get("bench", []):   # 쉬는 동료는 일행 맨 뒤에서 무릎을 꿇고 잠듦
+		if p in S.party:
+			var a := world.spawn("bench:" + p, S.look.get(p, p), world.cam_x + PSLOTS[heroes.size() - 1].x - 34 - _asleep.size() * 22)
+			a.pose = "kneel"
+			a.z_index = 9
+			a.light_on = p == "mira"
+			_asleep.append(a)
 	for u in B.enemies():
 		foes.append(_place_enemy(u))
 	if tries == 0:
@@ -464,8 +476,22 @@ func _head_y(u: BattleCore.Unit) -> float:
 	return _actor(u).position.y - (100 if u.huge else 52 if u.big else 26 if u.look == "hound" else 44)
 
 
+# 잠든 동료의 등불은 숨결처럼 커졌다 작아짐
+func _process(dt: float) -> void:
+	_doze += dt
+	for a in _asleep:
+		a.light_r = 70 + sin(_doze * 1.7) * 10
+
+
 func draw_marks(m: Marks) -> void:
 	var cam := roundf(world.cam_x)
+	for i in _asleep.size():
+		if fmod(_doze - i, 3.6) > 1.2 and fmod(_doze - i, 3.6) < 2.5:
+			var x := roundf(_asleep[i].position.x - cam)
+			var y := _asleep[i].position.y - _asleep[i].top() + 8
+			m.box(x - 6, y - 12, 13, 10, Color("f4ecdc"))
+			m.box(x - 1, y - 2, 3, 2, Color("f4ecdc"))
+			m.text("z", x + 0.5, y - 4, Color("1a1420"), 12, 0, DB.bold)
 	for u in B.units:
 		var a := _actor(u)
 		var v = _vis.get(u)

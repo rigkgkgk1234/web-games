@@ -1,0 +1,93 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/stage.gd" id="1_joecj"]
+[ext_resource type="Texture2D" path="res://assets/bg/faraway/layer0.png" id="2_4iqfh"]
+[ext_resource type="Texture2D" path="res://assets/bg/faraway/layer1.png" id="3_de3ap"]
+[ext_resource type="Texture2D" path="res://assets/bg/faraway/layer2.png" id="4_2jox4"]
+[ext_resource type="Texture2D" path="res://assets/bg/faraway/layer3.png" id="5_8gr5v"]
+[ext_resource type="Texture2D" path="res://assets/bg/faraway/tree1.png" id="6_001uq"]
+[ext_resource type="Texture2D" path="res://assets/bg/faraway/hut1.png" id="7_aera6"]
+[ext_resource type="Script" path="res://scripts/world/lamp_light.gd" id="8_g54v7"]
+[ext_resource type="Texture2D" path="res://assets/bg/faraway/fence1.png" id="9_010gk"]
+[ext_resource type="Texture2D" path="res://assets/bg/faraway/tree2.png" id="10_hdgbd"]
+
+[node name="faraway" type="Node2D"]
+script = ExtResource("1_joecj")
+place = "먼 곳"
+width = 640
+music = "res://assets/audio/music/calm.ogg"
+ambience = "res://assets/audio/amb/wind.ogg"
+
+[node name="Dark" type="CanvasModulate" parent="."]
+
+[node name="Layers" type="Node2D" parent="."]
+
+[node name="Layer0" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer0"]
+texture = ExtResource("2_4iqfh")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer1" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0.1, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer1"]
+texture = ExtResource("3_de3ap")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer2" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0.35, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer2"]
+texture = ExtResource("4_2jox4")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer3" type="Parallax2D" parent="Layers"]
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer3"]
+texture = ExtResource("5_8gr5v")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Props" type="Node2D" parent="."]
+
+[node name="Tree1" type="Sprite2D" parent="Props"]
+position = Vector2(60, 139)
+texture = ExtResource("6_001uq")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Hut1" type="Sprite2D" parent="Props"]
+position = Vector2(194, 132)
+texture = ExtResource("7_aera6")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Light1" type="PointLight2D" parent="Props/Hut1"]
+position = Vector2(51, 40.880005)
+texture_scale = 0.40625
+script = ExtResource("8_g54v7")
+radius = 26.0
+glow_color = Color(1, 0.72156864, 0.3764706, 1)
+flicker = 0.08
+
+[node name="Fence1" type="Sprite2D" parent="Props"]
+position = Vector2(288, 184)
+texture = ExtResource("9_010gk")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Tree2" type="Sprite2D" parent="Props"]
+position = Vector2(449, 123)
+texture = ExtResource("10_hdgbd")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Hotspots" type="Node2D" parent="."]
+
+[node name="Front" type="Node2D" parent="."]
+z_index = 50

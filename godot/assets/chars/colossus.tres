@@ -1,0 +1,39 @@
+[gd_resource type="SpriteFrames" load_steps=6 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/chars/colossus.png" id="1_tbl8n"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jnm1j"]
+atlas = ExtResource("1_tbl8n")
+region = Rect2(0, 0, 128, 132)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_72gv5"]
+atlas = ExtResource("1_tbl8n")
+region = Rect2(128, 0, 128, 132)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ijv2s"]
+atlas = ExtResource("1_tbl8n")
+region = Rect2(256, 0, 128, 132)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qqpt4"]
+atlas = ExtResource("1_tbl8n")
+region = Rect2(384, 0, 128, 132)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jnm1j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_72gv5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ijv2s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qqpt4")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}]

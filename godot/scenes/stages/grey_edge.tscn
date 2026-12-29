@@ -1,0 +1,118 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/stage.gd" id="1_lvv6k"]
+[ext_resource type="Texture2D" path="res://assets/bg/grey_edge/layer0.png" id="2_kr2h4"]
+[ext_resource type="Texture2D" path="res://assets/bg/grey_edge/layer1.png" id="3_73avr"]
+[ext_resource type="Texture2D" path="res://assets/bg/grey_edge/layer2.png" id="4_o2f4l"]
+[ext_resource type="Texture2D" path="res://assets/bg/grey_edge/layer3.png" id="5_rqibw"]
+[ext_resource type="Texture2D" path="res://assets/bg/grey_edge/grave1.png" id="6_wy4sb"]
+[ext_resource type="Texture2D" path="res://assets/bg/grey_edge/sign1.png" id="7_pt6t1"]
+[ext_resource type="Texture2D" path="res://assets/bg/grey_edge/rocks1.png" id="8_5e7g8"]
+[ext_resource type="Texture2D" path="res://assets/bg/grey_edge/tree1.png" id="9_erxku"]
+[ext_resource type="Texture2D" path="res://assets/bg/grey_edge/ruinwall1.png" id="10_j6bi8"]
+
+[sub_resource type="Gradient" id="Gradient_dsgti"]
+offsets = PackedFloat32Array(0, 0.08, 0.92, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.85, 1, 1, 1, 0.85, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_a6dka"]
+offsets = PackedFloat32Array(0, 0.7, 0.71, 1)
+colors = PackedColorArray(0.47843137, 0.4627451, 0.5019608, 1, 0.47843137, 0.4627451, 0.5019608, 1, 0.78431374, 0.76862746, 0.78431374, 1, 0.78431374, 0.76862746, 0.78431374, 1)
+
+[node name="grey_edge" type="Node2D"]
+script = ExtResource("1_lvv6k")
+place = "회색의 경계"
+width = 700
+music = "res://assets/audio/music/grey.ogg"
+ambience = "res://assets/audio/amb/wind.ogg"
+dark = 0.05
+
+[node name="Dark" type="CanvasModulate" parent="."]
+
+[node name="Layers" type="Node2D" parent="."]
+
+[node name="Layer0" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer0"]
+texture = ExtResource("2_kr2h4")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer1" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0.08, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer1"]
+texture = ExtResource("3_73avr")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer2" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0.3, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer2"]
+texture = ExtResource("4_o2f4l")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer3" type="Parallax2D" parent="Layers"]
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer3"]
+texture = ExtResource("5_rqibw")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Props" type="Node2D" parent="."]
+
+[node name="Grave1" type="Sprite2D" parent="Props"]
+position = Vector2(95, 181)
+texture = ExtResource("6_wy4sb")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Sign1" type="Sprite2D" parent="Props"]
+position = Vector2(208, 172)
+texture = ExtResource("7_pt6t1")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Rocks1" type="Sprite2D" parent="Props"]
+position = Vector2(360, 191)
+texture = ExtResource("8_5e7g8")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Tree1" type="Sprite2D" parent="Props"]
+position = Vector2(475, 132)
+texture = ExtResource("9_erxku")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Ruinwall1" type="Sprite2D" parent="Props"]
+position = Vector2(600, 160)
+texture = ExtResource("10_j6bi8")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Hotspots" type="Node2D" parent="."]
+
+[node name="Front" type="Node2D" parent="."]
+z_index = 50
+
+[node name="Ash" type="CPUParticles2D" parent="."]
+z_index = 60
+position = Vector2(350, 135)
+amount = 123
+lifetime = 14.0
+preprocess = 14.0
+emission_shape = 3
+emission_rect_extents = Vector2(370, 145)
+direction = Vector2(-0.1, 1)
+spread = 12.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 8.0
+initial_velocity_max = 18.0
+scale_amount_min = 0.9
+scale_amount_max = 1.7
+color_ramp = SubResource("Gradient_dsgti")
+color_initial_ramp = SubResource("Gradient_a6dka")

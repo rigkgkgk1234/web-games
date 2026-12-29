@@ -83,7 +83,10 @@ func _stage(id: String, s: Dictionary) -> void:
 	S.name = id
 	S.place = s.def.name
 	S.width = int(s.def.width)
-	S.dark = s.def.dark
+	S.dark = s.def.get("dark", 0.0)
+	if s.def.has("darkCol"):
+		S.night = Color(s.def.darkCol)
+	S.filter = s.def.get("filter", "none")
 	S.music = "res://assets/audio/music/%s.ogg" % s.def.music
 	if s.def.has("amb"):
 		S.ambience = "res://assets/audio/amb/%s.ogg" % s.def.amb
@@ -126,6 +129,8 @@ func _stage(id: String, s: Dictionary) -> void:
 			g.height = dy.h
 			g.color = Color(dy.col, dy.a)
 			_add(S, S, g, "Fog")
+		elif dy.type == "figures":
+			_add(S, S, load("res://scripts/world/figures.gd").new(), "Figures")
 		elif dy.type == "fire":
 			var g: Node2D = load("res://scripts/world/fire.gd").new()
 			g.position = Vector2(dy.x, dy.y)

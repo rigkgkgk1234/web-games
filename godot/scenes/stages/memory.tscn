@@ -1,0 +1,92 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/stage.gd" id="1_b25fn"]
+[ext_resource type="Texture2D" path="res://assets/bg/memory/layer0.png" id="2_c5y80"]
+[ext_resource type="Texture2D" path="res://assets/bg/memory/layer1.png" id="3_4rpuf"]
+[ext_resource type="Texture2D" path="res://assets/bg/memory/layer2.png" id="4_jqj3v"]
+[ext_resource type="Script" path="res://scripts/world/water.gd" id="5_op457"]
+[ext_resource type="Texture2D" path="res://assets/bg/memory/dock1.png" id="6_igtql"]
+[ext_resource type="Texture2D" path="res://assets/bg/memory/lamp1.png" id="7_ay2dq"]
+[ext_resource type="Script" path="res://scripts/world/lamp_light.gd" id="8_abwuy"]
+[ext_resource type="Texture2D" path="res://assets/bg/memory/boat1.png" id="9_lyw78"]
+[ext_resource type="Texture2D" path="res://assets/bg/memory/lamp2.png" id="10_2cwax"]
+
+[node name="memory" type="Node2D"]
+script = ExtResource("1_b25fn")
+place = "팔 년 전"
+width = 640
+music = "res://assets/audio/music/memory.ogg"
+ambience = "res://assets/audio/amb/water.ogg"
+filter = "sepia"
+
+[node name="Dark" type="CanvasModulate" parent="."]
+
+[node name="Layers" type="Node2D" parent="."]
+
+[node name="Layer0" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer0"]
+texture = ExtResource("2_c5y80")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer1" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0.12, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer1"]
+texture = ExtResource("3_4rpuf")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Layer2" type="Parallax2D" parent="Layers"]
+scroll_scale = Vector2(0.3, 1)
+
+[node name="Image" type="Sprite2D" parent="Layers/Layer2"]
+texture = ExtResource("4_jqj3v")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Water" type="Node2D" parent="Layers/Layer2"]
+script = ExtResource("5_op457")
+
+[node name="Props" type="Node2D" parent="."]
+
+[node name="Dock1" type="Sprite2D" parent="Props"]
+position = Vector2(40, 200)
+texture = ExtResource("6_igtql")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Lamp1" type="Sprite2D" parent="Props"]
+position = Vector2(115, 153)
+texture = ExtResource("7_ay2dq")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Light1" type="PointLight2D" parent="Props/Lamp1"]
+position = Vector2(5, 5)
+texture_scale = 0.9375
+script = ExtResource("8_abwuy")
+
+[node name="Boat1" type="Sprite2D" parent="Props"]
+position = Vector2(225, 207)
+texture = ExtResource("9_lyw78")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Lamp2" type="Sprite2D" parent="Props"]
+position = Vector2(465, 153)
+texture = ExtResource("10_2cwax")
+centered = false
+metadata/_edit_group_ = true
+
+[node name="Light1" type="PointLight2D" parent="Props/Lamp2"]
+position = Vector2(5, 5)
+texture_scale = 0.9375
+script = ExtResource("8_abwuy")
+
+[node name="Hotspots" type="Node2D" parent="."]
+
+[node name="Front" type="Node2D" parent="."]
+z_index = 50

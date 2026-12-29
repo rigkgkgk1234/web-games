@@ -22,6 +22,8 @@ var settings := DEFAULTS.duplicate()
 var read := {}       # 이미 본 대사
 var seen := {}       # 이미 본 안내, 이겨 본 전투 연습 ("won_전투")
 var auto = null      # 이어하기 지점
+var chapter_auto = null   # 지금 장의 처음 (엔딩을 본 뒤 돌아갈 곳)
+var endings := {}    # 본 엔딩 { 이름: 그때까지의 플레이 시간 }
 
 
 func _ready() -> void:
@@ -33,6 +35,8 @@ func _ready() -> void:
 			read = j.get("read", {})
 			seen = j.get("seen", {})
 			auto = j.get("auto")
+			chapter_auto = j.get("chapter_auto")
+			endings = j.get("endings", {})
 			# 예전 저장에는 이긴 기록이 없으므로, 그 전투 뒤에 나오는 것을 보았는지로 앎
 			var past: bool = seen.has("timed") or read.keys().any(func(k): return k.begins_with("ch1"))
 			if past or seen.has("mira"):
@@ -44,7 +48,7 @@ func _ready() -> void:
 func write() -> void:
 	var f := FileAccess.open(SAVE, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"settings": settings, "read": read, "seen": seen, "auto": auto}))
+		f.store_string(JSON.stringify({"settings": settings, "read": read, "seen": seen, "auto": auto, "chapter_auto": chapter_auto, "endings": endings}))
 
 
 func reset() -> void:

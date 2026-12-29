@@ -15,6 +15,10 @@ var target := NAN
 var speed := 62.0
 var fade := 0.0           # 초마다 더해지는 투명도
 var light_on := true
+var light_r := 70.0:      # 든 등불의 밝은 반지름
+	set(x):
+		light_r = x
+		lamp.radius = x
 var flash_t := 0.0
 var hurt_t := 0.0
 var rest_pose := ""       # 전투: 맞은 뒤 돌아갈 자세
