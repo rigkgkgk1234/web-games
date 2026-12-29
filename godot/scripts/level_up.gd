@@ -144,9 +144,13 @@ static func _pick(ui: Ui, id: String, tier: Array) -> void:
 		opts.append(["%s 갈래 · %s   %s" % [DB.d.branch[id][i], name_of(k), _cost(k)], k, info(k).desc, why])
 	var lead := "%s의 새 %s. " % [DB.d.heroes[id].name, what]
 	lead += "배우지 않은 기술의 강화는 고를 수 없어, 이번에는 한쪽으로 정해집니다." if forced else "둘 가운데 하나를 고릅니다. 한 번 고르면 바꿀 수 없습니다."
+	opts.append(["기술 · 특성 모두 보기", "tree"])
 	var pick := ""
 	while true:
 		pick = await ui.ask("Lv %d · %s 고르기" % [tier[0], what], [lead], opts, false)
+		if pick == "tree":
+			await tree(ui, id)
+			continue
 		if await ui.ask(name_of(pick), [info(pick).desc], [[DB.josa(name_of(pick), "을", "를") + (" 익힌다" if is_trait(pick) else " 배운다"), true], ["다시 고르기", false]], false):
 			break
 	State.pick(id, int(tier[0]), pick)
@@ -158,7 +162,9 @@ static func grow(ui: Ui, lv0: int) -> void:
 	var head := ui.label("파티 레벨 %d" % State.lv, 24, DB.AMBER)
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(head)
-	box.add_child(ui.label("먼 길을 오며 일행이 단단해졌다", 20, DB.DIM))
+	var sub := ui.label("먼 길을 오며 일행이 단단해졌다", 20, DB.DIM)
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(sub)
 	var rows := _grid(State.party.size())
 	box.add_child(rows)
 	for id: String in State.party:
@@ -184,10 +190,15 @@ static func join(ui: Ui, ids: Array) -> void:
 	box.add_child(ui.label("그동안 놓친 갈래 %d개를 고를 수 있음. 한 번 고르면 바꿀 수 없음." % n, 20, DB.DIM))
 	_button(ui, box, "하나씩 고르기", "one")
 	_button(ui, box, "추천대로 고르기", "auto")
+	_button(ui, box, "기술 · 특성 모두 보기", "tree")
 	Audio.sfx("page")
 	ui.focus_first()
 	var r: String = await ui.answered
 	ui.close()
+	if r == "tree":
+		await tree(ui, ids[0])
+		await join(ui, ids)
+		return
 	if r == "one":
 		await pick_all(ui, ids)
 		return
@@ -195,6 +206,66 @@ static func join(ui: Ui, ids: Array) -> void:
 	for id: String in ids:
 		for t in State.pending(id):
 			State.pick(id, int(t[0]), t[1] if int((t[0] - 2) / 2) % 2 == 0 else t[2])
+
+
+# ───── 기술 · 특성 모두 보기 ─────
+## 동료마다 배운 것(노란 글씨) · 고를 수 있는 것(흰 글씨) · 아직이거나 놓친 것(어두운 글씨). 누르면 설명
+static func tree(ui: Ui, id: String) -> void:
+	Audio.sfx("page")
+	while id != "":
+		var box := ui.open("기술 · 특성")
+		var left := "최고 레벨" if State.lv >= State.max_lv() else "다음 레벨까지 %d" % (DB.d.xp_at[State.lv + 1] - State.xp)
+		box.add_child(ui.label("파티 레벨 %d · %s" % [State.lv, left], 20, DB.DIM))
+		var tabs := HBoxContainer.new()
+		box.add_child(tabs)
+		for h: String in State.party:
+			var b := ui.button(DB.d.heroes[h].name + (" ●" if State.pending(h) else ""), func():
+				Audio.sfx("move")
+				ui.answered.emit(h), 20)
+			b.modulate = DB.AMBER if h == id else Color.WHITE
+			tabs.add_child(b)
+		var st := _stats(id, State.lv)
+		var n := State.pending(id).size()
+		var head := HBoxContainer.new()
+		head.add_child(_face(id))
+		head.add_child(ui.label("%s · 체력 %d · 공격 %d · 방어 %d\n%s · %s 갈래%s" % [DB.d.heroes[id].name, st[0], st[1], st[2], DB.d.branch[id][0], DB.d.branch[id][1], "   고를 것 %d개" % n if n else ""], 20))
+		box.add_child(head)
+		var about := ui.label("", 20, DB.DIM)
+		var P: Dictionary = State.picks.get(id, {})
+		_tree_row(ui, box, about, id, "처음부터", BattleCore.skills_of(id, State.chapter, {}, 99, State.skills.get(id, [])), func(_k): return DB.AMBER)
+		for t in DB.d.tree[id]:
+			var got: String = P.get(str(int(t[0])), "")
+			_tree_row(ui, box, about, id, "Lv %d %s" % [t[0], "특성" if is_trait(t[1]) else "기술"], [t[1], t[2]], func(k):
+				return DB.AMBER if k == got else DB.TEXT if got == "" and t[0] <= State.lv and State.can_pick(id, k) else Color(DB.DIM, 0.7))
+		box.add_child(ui.label(DB.wrap("칸을 누르면 설명이 나옵니다. 고른 갈래는 바꿀 수 없고, 아직 고르지 않은 것은 다음 전투 전에 고릅니다.", 780, 20), 20, DB.DIM))
+		box.add_child(about)
+		about.hide()
+		var r = await ui.answered
+		ui.close()
+		id = r if r else ""
+
+
+static func _tree_row(ui: Ui, box: Node, about: Label, id: String, head: String, list: Array, color: Callable) -> void:
+	var h := HBoxContainer.new()
+	var l := ui.label(head, 20, DB.DIM)
+	l.custom_minimum_size.x = 100
+	h.add_child(l)
+	for k: String in list:
+		var col: Color = color.call(k)
+		var b := ui.button(name_of(k), func():
+			Audio.sfx("move")
+			var why := "" if col == DB.AMBER else _lock(id, k)
+			about.text = DB.wrap("%s   %s\n%s%s" % [name_of(k), _cost(k), info(k).desc, "\n" + why if why else ""], 780, 20)
+			about.visible = about.get_index() != h.get_index() + 1 or not about.visible or about.get_meta("k", "") != k
+			about.set_meta("k", k)
+			box.move_child(about, -1)
+			box.move_child(about, h.get_index() + 1), 20)
+		b.theme_type_variation = "SlimButton"
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		for s in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+			b.add_theme_color_override(s, col)
+		h.add_child(b)
+	box.add_child(h)
 
 
 # 일행이 많으면 두 줄로 나란히 (단추가 창 밖으로 밀려나지 않게)

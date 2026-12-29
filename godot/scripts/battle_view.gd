@@ -389,11 +389,15 @@ func _pick_target(c: Dictionary, name: String, desc: String, tgt: String) -> voi
 		list = B.party().filter(func(u): return not other or u != _cmd)
 	elif tgt == "fallen":
 		list = B.fallen()
+	# 동료는 두 줄로 나란히 (목록이 길어져 무대의 동료를 가리지 않게)
+	var g := GridContainer.new()
+	g.columns = 1 if tgt == "enemy" else 2
+	cmds.add_child(g)
 	for u in list:
 		var fn := func():
 			c.target = u
 			_choose(c)
-		_row(cmds, "%s  %d/%d" % [u.label(), u.hp, u.max_hp], "" if u.hero else _intent_text(u), fn, true, "confirm")
+		_row(g, "%s  %d/%d" % [u.label(), u.hp, u.max_hp], "" if u.hero else _intent_text(u), fn, true, "confirm")
 		_targets[u] = fn
 	if list.is_empty():
 		var fn := func(): _choose(c)

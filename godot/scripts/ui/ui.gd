@@ -46,7 +46,7 @@ func _ready() -> void:
 	%Skip.pressed.connect(func():
 		Audio.sfx("click")
 		auto = false
-		if not skip and waiting and not _read_line:
+		if not skip and waiting and not _read_line and not State.settings.skip_all:
 			toast_text("처음 보는 대사는 빨리 넘길 수 없음")
 		else:
 			skip = not skip
@@ -120,7 +120,7 @@ func say(n: Dictionary) -> void:
 		log_lines.pop_front()
 	_read_line = State.read.has(n.at)
 	State.read[n.at] = 1
-	if skip and not _read_line:
+	if skip and not _read_line and not State.settings.skip_all:
 		skip = false
 		_sync()
 	var lines := DB.wrap(s, 942 - %Box.offset_left - 36, 24, true)
@@ -158,10 +158,10 @@ func advance() -> void:
 
 func _process(dt: float) -> void:
 	if modal.visible:   # 내용에 맞는 높이. 길면 안에서 굴림
-		%ModalScroll.custom_minimum_size.y = minf(420, %ModalBody.get_combined_minimum_size().y)
+		%ModalScroll.custom_minimum_size.y = minf(450, %ModalBody.get_combined_minimum_size().y)
 	if get_tree().paused:
 		return
-	var fast := waiting and (skip and _read_line or Input.is_key_pressed(KEY_CTRL))
+	var fast: bool = waiting and (skip and (_read_line or State.settings.skip_all) or Input.is_key_pressed(KEY_CTRL))
 	if typing:
 		if fast or SPEEDS[State.settings.speed] > 1000:
 			finish_typing()
@@ -169,7 +169,7 @@ func _process(dt: float) -> void:
 			_type(dt)
 	elif waiting:
 		_wait_t += dt
-		if fast and _wait_t > 0.12 or auto and _wait_t > 1.6 + _plain.length() * 0.035:
+		if fast and _wait_t > 0.12 or auto and _wait_t > State.settings.wait + _plain.length() * 0.035:
 			advance()
 	if not choice.is_empty() and choice.timed > 0:
 		choice.left -= dt
@@ -445,13 +445,17 @@ func _input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	var list := _buttons()
+	if modal.visible and list.size() < 2 and (e.is_action("ui_down") or e.is_action("ui_up")):   # 읽는 창은 굴림
+		%ModalScroll.scroll_vertical += 60 if e.is_action("ui_down") else -60
+		get_viewport().set_input_as_handled()
+		return
 	if list.is_empty():
 		return
 	var n: int = e.keycode - KEY_1 if e is InputEventKey else -1
 	if n >= 0 and n < list.size() and not modal.visible and not title.visible:
 		list[n].pressed.emit()
 		get_viewport().set_input_as_handled()
-	elif (e.is_action("ui_down") or e.is_action("ui_up") or not choice.is_empty() and e.is_action("ui_focus_next")) and get_viewport().gui_get_focus_owner() == null:
+	elif (e.is_action("ui_down") or e.is_action("ui_up") or not choice.is_empty() and e.is_action("ui_focus_next") or modal.visible and e.is_action("act")) and get_viewport().gui_get_focus_owner() == null:
 		list[0].grab_focus()
 		Audio.sfx("move")
 		get_viewport().set_input_as_handled()

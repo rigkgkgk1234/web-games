@@ -462,7 +462,7 @@ func _add_ash(u: Unit, n: int, ev: Array) -> void:
 	if u.dead or not u.hero or n <= 0:
 		return
 	if u.st.has("ashGuard") or u.trait_of("guardAsh") and u.st.has("guard"):
-		ev.append({"t": "status", "u": u, "text": "재 막음"})
+		_status(u, "재 막음", ev)
 		return
 	u.ash += n
 	if u.ash >= u.ash_max:

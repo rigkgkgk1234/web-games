@@ -147,7 +147,8 @@ export function parseScript(src, file = 'script') {
     }
     const cm = s.match(/\{([^}]*)\}\s*$/);
     if (cm) {
-      const parts = cm[1].split('|');
+      // "||"(또는)은 나누지 않음
+      const parts = cm[1].replace(/\|\|/g, '\u0001').split('|').map((x) => x.replace(/\u0001/g, '||'));
       cond = parts[0].trim();
       lock = parts[1] ? parts[1].trim() : null;
       // 세 번째 칸: 잠긴 선택지를 보여 줄 조건 (없으면 늘 보여 줌)

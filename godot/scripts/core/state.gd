@@ -2,7 +2,7 @@ extends Node
 ## 자동 로드 `State`: 이야기 상태(깃발 · 물건 · 일행)와 저장 · 설정.
 
 const SAVE := "user://save.json"
-const DEFAULTS := {"music": 0.8, "sfx": 0.7, "voice": 1.0, "speed": 1, "shake": true, "full": false, "diff": "normal"}
+const DEFAULTS := {"music": 0.8, "sfx": 0.7, "voice": 1.0, "speed": 1, "shake": true, "full": false, "diff": "normal", "wait": 1.6, "skip_all": false}
 
 var v := {}          # 대본의 깃발과 마음 (mira · bran · serin)
 var items := {}
@@ -22,7 +22,8 @@ var settings := DEFAULTS.duplicate()
 var read := {}       # 이미 본 대사
 var seen := {}       # 이미 본 안내, 이겨 본 전투 연습 ("won_전투")
 var auto = null      # 이어하기 지점
-var chapter_auto = null   # 지금 장의 처음 (엔딩을 본 뒤 돌아갈 곳)
+var chapters := {}   # 지나온 장의 처음 { "장": 이어하기 지점 } (장 선택 · 엔딩을 본 뒤 돌아갈 곳)
+var slots := {}      # 직접 저장한 기록 { "1" ~ "5": 이어하기 지점 }
 var endings := {}    # 본 엔딩 { 이름: 그때까지의 플레이 시간 }
 var names_seen := {} # 엔딩까지 가며 한 번이라도 들은 이름
 
@@ -36,7 +37,11 @@ func _ready() -> void:
 			read = j.get("read", {})
 			seen = j.get("seen", {})
 			auto = j.get("auto")
-			chapter_auto = j.get("chapter_auto")
+			chapters = j.get("chapters", {})
+			var old = j.get("chapter_auto")   # 예전 저장: 지금 장의 처음만 있음
+			if old and chapters.is_empty():
+				chapters[str(int(old.state.chapter))] = old
+			slots = j.get("slots", {})
 			endings = j.get("endings", {})
 			names_seen = j.get("names_seen", {})
 			# 예전 저장에는 이긴 기록이 없으므로, 그 전투 뒤에 나오는 것을 보았는지로 앎
@@ -50,7 +55,7 @@ func _ready() -> void:
 func write() -> void:
 	var f := FileAccess.open(SAVE, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"settings": settings, "read": read, "seen": seen, "auto": auto, "chapter_auto": chapter_auto, "endings": endings, "names_seen": names_seen}))
+		f.store_string(JSON.stringify({"settings": settings, "read": read, "seen": seen, "auto": auto, "chapters": chapters, "slots": slots, "endings": endings, "names_seen": names_seen}))
 
 
 func reset() -> void:

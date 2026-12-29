@@ -11,6 +11,7 @@ var near: Hotspot
 var goal := NAN      # 눌러서 걸어가는 곳
 var goal_spot: Hotspot
 var holding := false # 누른 채 끌고 있음
+var hold_x := 0.0    # 누르고 있는 화면 자리
 var pad := 0         # 화면 단추 (-1 · 1)
 var _trail: Array[float] = []   # 이안이 지나온 자리, STEP 간격 (동료가 뒤따라 걸음)
 var _mark_x := NAN
@@ -141,6 +142,7 @@ func press(at: Vector2) -> void:
 			goal_spot = h
 	goal = x_of(goal_spot) if goal_spot else _walkable(x)
 	holding = goal_spot == null
+	hold_x = at.x
 
 
 func interact(h: Hotspot = near) -> void:
@@ -182,7 +184,7 @@ func _process(dt: float) -> void:
 		goal = NAN
 	elif holding:
 		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-			goal = _walkable(game.get_local_mouse_position().x / 2 + game.world.cam_x)
+			goal = _walkable(hold_x / 2 + game.world.cam_x)
 		else:
 			holding = false
 	if dir == 0 and not is_nan(goal):

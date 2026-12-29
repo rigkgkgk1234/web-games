@@ -525,9 +525,9 @@ text = "등불 시종을 왕도로 데려가는 이야기"
 [node name="TitleMenu" type="VBoxContainer" parent="UI/Title"]
 unique_name_in_owner = true
 offset_left = 58.0
-offset_top = 238.0
+offset_top = 232.0
 offset_right = 408.0
-offset_bottom = 500.0
+offset_bottom = 510.0
 theme_override_constants/separation = 8
 
 [node name="Fade" type="ColorRect" parent="UI"]

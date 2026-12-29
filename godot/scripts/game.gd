@@ -18,6 +18,7 @@ var on_title := true
 var loading := false
 var resume := {}          # 저장할 지점
 var _saved_at := -10000
+var _auto_at := 0.0       # 마지막으로 자동 저장한 플레이 시간
 var _slot := RegEx.create_from_string("\\{(\\w+)\\}")
 
 @onready var world: World = %World
@@ -121,6 +122,8 @@ func _gui_input(e: InputEvent) -> void:
 			battle.tap(e.position)
 		else:
 			explore.press(e.position)
+	elif e is InputEventMouseMotion:
+		explore.hold_x = e.position.x
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -170,6 +173,7 @@ func _cancel() -> void:
 
 
 func _reset_view() -> void:
+	ui.toasts_behind(ui.modal)
 	explore.active = false
 	ui.hide_dialog()
 	ui.get_node("%Choices").hide()
@@ -201,6 +205,8 @@ func _visible() -> void:
 func say(n: Dictionary) -> void:
 	await _visible()
 	_mark(n)
+	if State.playtime - _auto_at > 60:
+		autosave()
 	await ui.say(n)
 
 
@@ -243,7 +249,8 @@ func party_changed(added: Array) -> void:
 
 func chapter(n: int, lv0 := State.lv) -> void:
 	resume = {"kind": "start", "state": State.snapshot(), "pos": _here(), "at": ""}
-	State.chapter_auto = resume.merged({"playtime": State.playtime})
+	resume.state.lv = lv0   # 다시 불러왔을 때도 이 장에 와서 자란 것을 보여 주고 고르게 함
+	State.chapters[str(n)] = point()
 	autosave(true)
 	ui.hide_dialog()
 	_hud(false)
@@ -452,16 +459,24 @@ func _mark(n: Dictionary) -> void:
 	resume = {"kind": "line", "state": State.snapshot(), "pos": _here(), "at": n.at + n.get("text", n.get("args", "")), "view": view()}
 
 
-func autosave(quiet := false) -> void:
+## 지금 저장하면 돌아올 지점 (저장할 수 없는 때면 빈 것)
+func point() -> Dictionary:
 	if on_title or loading:
-		return
+		return {}
 	if explore.active and not running and not battle.active:
 		var P: Character = world.actors.ian
 		resume = {"kind": "explore", "state": State.snapshot(), "stage": world.stage_id, "x": P.position.x, "face": P.face}
 	if resume.is_empty():
+		return {}
+	return resume.merged({"playtime": State.playtime, "time": Time.get_unix_time_from_system(), "place": world.stage.place}, true).duplicate(true)
+
+
+func autosave(quiet := false) -> void:
+	var p := point()
+	if p.is_empty():
 		return
-	State.auto = resume.duplicate(true)
-	State.auto.playtime = State.playtime
+	State.auto = p
+	_auto_at = State.playtime
 	State.write()
 	if not quiet and Time.get_ticks_msec() - _saved_at > 6000:
 		_saved_at = Time.get_ticks_msec()
@@ -488,6 +503,7 @@ func load_point(d: Dictionary) -> void:
 	ui.title.hide()
 	State.restore(d.state)
 	State.playtime = d.get("playtime", 0.0)
+	_auto_at = State.playtime
 	on_title = false
 	black = true
 	resume = d.duplicate(true)
@@ -523,22 +539,28 @@ func to_title() -> void:
 	_stage_sound()
 	var box := ui.get_node("%TitleMenu")
 	ui._clear(box)
-	var add := func(t: String, fn: Callable):
+	var add := func(t: String, fn: Callable, beside := false):   # beside: 앞 단추와 한 줄에
 		var b := ui.button(t, func():
 			if loading:
 				return
 			Audio.sfx("confirm")
 			fn.call())
-		b.custom_minimum_size = Vector2(350, 50)
-		box.add_child(b)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if not beside:
+			box.add_child(HBoxContainer.new())
+		box.get_child(-1).add_child(b)
 	if State.auto:
 		add.call("이어하기   %s" % DB.fmt_time(State.auto.get("playtime", 0)), func(): load_point(State.auto.duplicate(true)))
 	add.call("새로 시작", new_game)
+	if State.slots:
+		add.call("불러오기", load_menu)
+	if State.endings and State.chapters:
+		add.call("장 선택", chapter_select, not State.slots.is_empty())
 	add.call("엔딩 목록", ending_list)
 	ui.get_node("%TitleSub").text = "찾은 엔딩 %d / %d" % [State.endings.size(), DB.d.endings.size()] if State.endings else "등불 시종을 왕도로 데려가는 이야기"
 	add.call("설정", settings)
 	if not OS.has_feature("mobile") and not OS.has_feature("web"):
-		add.call("끝내기", func(): get_tree().quit())
+		add.call("끝내기", func(): get_tree().quit(), true)
 	ui.title.show()
 	black = false
 	await ui.fade(false, 0.7)
@@ -557,12 +579,73 @@ func new_game() -> void:
 	begin()
 
 
+## 엔딩을 하나라도 본 뒤: 지나온 장의 처음으로
+func chapter_select() -> void:
+	var keys := State.chapters.keys()
+	keys.sort()
+	var opts := []
+	for k in keys:
+		var d: Dictionary = State.chapters[k]
+		var with := " · ".join(d.state.party.map(func(id): return DB.d.heroes[id].name))
+		opts.append(["%s  %s" % TITLES[int(k)], k, "%s — 플레이 %s" % [with, DB.fmt_time(d.get("playtime", 0))]])
+	var k = await ui.ask("장 선택", ["그 장을 시작할 때의 선택과 일행을 그대로 이어받습니다. 이어하기도 이 진행으로 바뀝니다."], opts)
+	if k != null:
+		ui.log_lines.clear()
+		load_point(State.chapters[k].duplicate(true))
+
+
+# ───── 저장 칸 ─────
+func _slot_text(d: Dictionary) -> String:
+	if d.is_empty():
+		return "비어 있음"
+	var s := "%s · %s · %s" % [TITLES[int(d.state.chapter)][0], d.get("place", ""), DB.fmt_time(d.get("playtime", 0))]
+	if d.has("time"):
+		var t := Time.get_datetime_dict_from_unix_time(int(d.time) + int(Time.get_time_zone_from_system().bias) * 60)
+		s += "   (%d월 %d일 %02d:%02d)" % [t.month, t.day, t.hour, t.minute]
+	return s
+
+
+## 칸 고르기. 가장 최근에 저장한 칸에 표시. 고른 칸의 이름을 돌려줌 (닫으면 null)
+func _slots(head: String, saving: bool) -> Variant:
+	var all := {} if saving else {"auto": State.auto if State.auto else {}}
+	for i in 5:
+		all[str(i + 1)] = State.slots.get(str(i + 1), {})
+	var last: float = all.values().map(func(d): return d.get("time", 0.0)).max()
+	var opts := []
+	for k in all:
+		var d: Dictionary = all[k]
+		if saving or not d.is_empty():
+			var new := "   ◀ 최근" if last > 0 and d.get("time", 0.0) == last else ""
+			opts.append([("자동 저장" if k == "auto" else "기록 " + k) + new, k, _slot_text(d)])
+	return await ui.ask(head, [] if opts else ["저장한 기록이 없습니다."], opts)
+
+
+func save_menu() -> void:
+	var k = await _slots("저장하기", true)
+	if k == null:
+		return
+	if State.slots.has(k) and not await ui.ask("기록 " + k, ["이 기록을 덮어쓸까요?", _slot_text(State.slots[k])], [["덮어쓰기", true], ["그만두기", false]]):
+		save_menu()
+		return
+	State.slots[k] = point()
+	State.write()
+	ui.toast_text("저장했습니다")
+
+
+func load_menu() -> void:
+	var k = await _slots("불러오기", false)
+	if k != null:
+		ui.log_lines.clear()
+		load_point((State.auto if k == "auto" else State.slots[k]).duplicate(true))
+
+
 func begin() -> void:
 	loading = true
 	await ui.fade(true, 0.7)
 	_cancel()
 	_reset_view()
 	State.reset()
+	_auto_at = 0.0
 	ui.log_lines.clear()
 	ui.title.hide()
 	on_title = false
@@ -575,12 +658,18 @@ func open_menu() -> void:
 	if on_title or loading or ui.modal_open():
 		return
 	Audio.sfx("click")
-	var r = await ui.ask("메뉴", [], [["이어서 하기", null], ["여정의 기록", "journal"], ["대사 기록", "log"], ["설정", "set"], ["타이틀로", "title"]])
+	var r = await ui.ask("메뉴", [], [["이어서 하기", null], ["여정의 기록", "journal"], ["기술 · 특성", "tree"], ["대사 기록", "log"], ["저장하기", "save"], ["불러오기", "load"], ["설정", "set"], ["타이틀로", "title"]])
 	match r:
 		"journal":
 			journal()
+		"tree":
+			LevelUp.tree(ui, State.party[0])
 		"log":
 			ui.open_log()
+		"save":
+			save_menu()
+		"load":
+			load_menu()
 		"set":
 			settings()
 		"title":
@@ -675,7 +764,7 @@ func settings() -> void:
 		l.custom_minimum_size.x = 200
 		h.add_child(l)
 		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		c.custom_minimum_size.y = 44
+		c.custom_minimum_size.y = 40
 		h.add_child(c)
 		box.add_child(h)
 	for p in [["배경음", "music"], ["효과음", "sfx"], ["목소리", "voice"]]:
@@ -683,8 +772,14 @@ func settings() -> void:
 		s.max_value = 1
 		s.step = 0.05
 		s.value = S[p[1]]
+		var n := ui.label("", 20, DB.DIM)
+		n.custom_minimum_size.x = 64
+		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		var show_n := func(x): n.text = "%d%%" % roundi(x * 100) if x > 0 else "끔"
+		show_n.call(s.value)
 		s.value_changed.connect(func(x):
 			S[p[1]] = x
+			show_n.call(x)
 			Audio.apply_volume())
 		s.drag_ended.connect(func(_c):
 			if p[1] == "sfx":
@@ -692,6 +787,7 @@ func settings() -> void:
 			elif p[1] == "voice":
 				Audio.voice("mira", false))
 		row.call(p[0], s)
+		s.get_parent().add_child(n)
 	var opts := func(name: String, key: String, list: Array):
 		var h := HBoxContainer.new()
 		var g := ButtonGroup.new()
@@ -706,7 +802,9 @@ func settings() -> void:
 		row.call(name, h)
 	S.speed = int(S.speed)
 	opts.call("글자 빠르기", "speed", [["느림", 0], ["보통", 1], ["빠름", 2], ["바로", 3]])
-	opts.call("난이도", "diff", [["이야기", "story"], ["보통", "normal"], ["어려움", "hard"]])
+	opts.call("자동 진행 대기", "wait", [["길게", 2.6], ["보통", 1.6], ["짧게", 0.9]])
+	opts.call("빨리 넘기기", "skip_all", [["읽은 대사만", false], ["모든 대사", true]])
+	opts.call("전투 난이도", "diff", [["이야기", "story"], ["보통", "normal"], ["어려움", "hard"]])
 	opts.call("화면 흔들림", "shake", [["켬", true], ["끔", false]])
 	if not OS.has_feature("mobile"):
 		row.call("화면", ui.button("전체 화면 바꾸기 (F11)", toggle_fullscreen, 20))
@@ -724,7 +822,9 @@ func _show_ending(code: String) -> void:
 	for k in State.names:
 		State.names_seen[k] = 1
 	# 다른 길을 고를 수 있게 이 장의 처음을 이어하기로 남겨 둠
-	State.auto = State.chapter_auto.duplicate(true) if State.chapter_auto else null
+	State.auto = State.chapters.get(str(State.chapter), {}).duplicate(true)
+	if State.auto.is_empty():
+		State.auto = null
 	State.write()
 	resume = {}
 	Audio.music(E.music)
@@ -741,7 +841,7 @@ func _show_ending(code: String) -> void:
 		for k in rest:
 			box.add_child(ui.label(DB.wrap("· " + DB.d.endings[k].hint, 780, 20), 20))
 	if State.auto:
-		box.add_child(ui.label("타이틀에서 '이어하기'를 누르면 %s의 처음으로 돌아갑니다." % TITLES[State.chapter][0], 20, DB.DIM))
+		box.add_child(ui.label(DB.wrap("\n타이틀에서 '이어하기'를 누르면 %s의 처음으로, '장 선택'을 누르면 지나온 장으로 돌아갑니다." % TITLES[State.chapter][0], 780, 20), 20, DB.DIM))
 	box.add_child(ui.button("타이틀로", func():
 		Audio.sfx("confirm")
 		ui.answered.emit(true)))
